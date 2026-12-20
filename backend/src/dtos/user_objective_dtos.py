@@ -33,8 +33,11 @@ class UserObjectiveResponseDTO(BaseModel):
     unit_of_measurement: str = "kg"
     start_weight: float
     target_weight: float
-    current_weight: float
+    progress_kg: float  # kg gained or lost so far, from the calorie balance
+    goal_kg: float  # total kg the objective asks for
     progress_percentage: float
+    progress_calories: float  # accumulated calorie equivalent of progress_kg
+    baseline_available: bool  # False when profile or weight data is missing for the calorie baseline
     start_date: datetime
     end_date: datetime
 

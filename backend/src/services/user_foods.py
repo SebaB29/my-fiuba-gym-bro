@@ -6,6 +6,7 @@ from src.dtos.user_food_dtos import UserFoodReponseDTO, UserFoodRequestDataDTO
 from src.repositories.foods import FoodsRepository
 from src.repositories.models.food import FoodCategory
 from src.repositories.user_foods import UserFoodsRepository
+from src.services.user_objective import UserObjectiveService
 
 
 class UserFoodsService:
@@ -18,6 +19,7 @@ class UserFoodsService:
 
     def delete_user_food(self, user_id: float, user_food_id: float) -> None:
         self.user_foods_repo.delete_user_food(user_id, user_food_id)
+        UserObjectiveService(self.user_foods_repo.db_session).recalculate_progress(user_id)
 
     # ====================== MANAGING ====================== #
 
@@ -36,6 +38,7 @@ class UserFoodsService:
             )
 
         self.user_foods_repo.save_new_user_food(user_id, food, user_food_data)
+        UserObjectiveService(self.user_foods_repo.db_session).recalculate_progress(user_id)
 
 
     def update_user_food(
@@ -60,6 +63,7 @@ class UserFoodsService:
 
         user_food.food_id = food.id
         self.user_foods_repo.db_session.commit()
+        UserObjectiveService(self.user_foods_repo.db_session).recalculate_progress(user_id)
 
 
     # ====================== QUERYING ====================== #

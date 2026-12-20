@@ -10,6 +10,7 @@ from src.dtos.user_exercise_dtos import (
 from src.repositories.exercises import ExercisesRepository
 from src.repositories.models.exercise import ExerciseCategory
 from src.repositories.user_exercises import UserExercisesRepository
+from src.services.user_objective import UserObjectiveService
 
 
 class UserExercisesService:
@@ -39,6 +40,7 @@ class UserExercisesService:
         self.user_exercises_repo.save_new_user_exercise(
             user_id, exercise, user_exercise_data
         )
+        UserObjectiveService(self.user_exercises_repo.db_session).recalculate_progress(user_id)
 
 
     def update_user_exercise(
@@ -63,10 +65,12 @@ class UserExercisesService:
 
         user_exercise.exercise_id = exercise.id
         self.user_exercises_repo.db_session.commit()
+        UserObjectiveService(self.user_exercises_repo.db_session).recalculate_progress(user_id)
 
 
     def delete_user_exercise(self, user_id: float, user_exercise_id: float) -> None:
         self.user_exercises_repo.delete_user_exercise(user_id, user_exercise_id)
+        UserObjectiveService(self.user_exercises_repo.db_session).recalculate_progress(user_id)
 
     # ====================== QUERYING ====================== #
 

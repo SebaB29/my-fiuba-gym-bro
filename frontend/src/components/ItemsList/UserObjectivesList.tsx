@@ -16,8 +16,11 @@ export type UserObjectiveEntry = {
     activity: string;
     start_weight: number;
     target_weight: number;
-    current_weight: number;
+    progress_kg: number;
+    goal_kg: number;
     progress_percentage: number;
+    progress_calories: number;
+    baseline_available: boolean;
     unit_of_measurement: string;
     start_date: string;
     end_date: string;
@@ -147,14 +150,19 @@ export const UserObjectivesList = ({ updateUserObjectives, onUpdateUserObjective
 
                                                         <div className="mb-4">
                                                             <div className="flex justify-between items-center text-sm text-gray-600 mb-1">
-                                                                <span>Peso actual: {userObjective.current_weight} kg · Objetivo: {userObjective.target_weight} kg</span>
+                                                                <span>{userObjective.progress_kg.toFixed(2)} / {userObjective.goal_kg.toFixed(2)} kg</span>
                                                                 <span className="font-medium">{Math.min(progress, 100).toFixed(1)}%</span>
                                                             </div>
-                                                            <div className="w-full bg-gray-200 rounded-full h-2.5 mb-4">
+                                                            <div className="w-full bg-gray-200 rounded-full h-2.5 mb-2">
                                                                 <div
                                                                     className="bg-blue-600 h-2.5 rounded-full"
                                                                     style={{ width: `${Math.min(progress, 100)}%` }}
                                                                 ></div>
+                                                            </div>
+                                                            <div className="text-xs text-gray-500 mb-4">
+                                                                {userObjective.baseline_available
+                                                                    ? `Equivale a ${userObjective.progress_calories.toLocaleString('es-AR')} kcal acumuladas (balance de comidas y ejercicios)`
+                                                                    : 'Completá tu perfil y tu peso para calcular el progreso'}
                                                             </div>
 
                                                             <div className="flex justify-between text-xs text-gray-500 mb-1">

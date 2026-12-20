@@ -20,6 +20,7 @@ class UserObjective(Base):
     activity: Mapped[Str] = mapped_column()
     start_weight: Mapped[float] = mapped_column()
     objective: Mapped[float] = mapped_column()  # target weight, kg
+    current_progress: Mapped[float] = mapped_column(default=0)  # kg gained/lost so far, recalculated from logs
     unit_of_measurement: Mapped[Str] = mapped_column()  # always "kg"
     start_date: Mapped[datetime] = mapped_column()
     end_date: Mapped[datetime] = mapped_column()

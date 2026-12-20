@@ -63,18 +63,23 @@ class UserObjectiveRepository(BaseRepository):
         user_objective.end_date = end_date
         self.db_session.commit()
 
+    def set_current_progress(self, user_objective: UserObjective, progress_kg: float) -> None:
+        if user_objective.current_progress != progress_kg:
+            user_objective.current_progress = progress_kg
+            self.db_session.commit()
+
     def delete_objective_data(self, user_objective: UserObjective) -> None:
         self.db_session.delete(user_objective)
         self.db_session.commit()
 
     def move_to_history(
-        self, user_objective: UserObjective, final_weight: float, completion_percentage: float, status: str
+        self, user_objective: UserObjective, final_progress: float, completion_percentage: float, status: str
     ) -> None:
         self.db_session.add(
             UserObjectiveHistory(
                 user_id=user_objective.user_id,
                 activity=user_objective.activity,
-                final_progress=final_weight,
+                final_progress=final_progress,
                 objective=user_objective.objective,
                 unit_of_measurement="kg",
                 start_date=user_objective.start_date,
