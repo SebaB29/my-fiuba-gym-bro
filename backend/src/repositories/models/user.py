@@ -23,6 +23,8 @@ class User(Base):
     # Used to estimate basal metabolic rate. Optional until the user fills them in.
     sex: Mapped[Str | None] = mapped_column(nullable=True)  # 'Masculino' | 'Femenino'
     birth_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    # Describes the user's usual activity, so it lives with the profile, not with each measurement.
+    activity_level: Mapped[Str | None] = mapped_column(nullable=True)
 
     diets: Mapped[List["Diet"]] = relationship(
         back_populates="user", cascade="all, delete-orphan"

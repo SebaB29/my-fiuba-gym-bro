@@ -14,6 +14,15 @@ from src.repositories.user_profile import UserProfileRepository
 from src.services.calorie_calculator import age_on
 
 
+def _to_profile_dto(user) -> UserProfileResponseDTO:  # type: ignore
+    return UserProfileResponseDTO(
+        id=user.id,
+        sex=user.sex,
+        birth_date=user.birth_date,
+        activity_level=user.activity_level,
+    )
+
+
 class UserProfileService:
 
     def __init__(self, db_session: Session):
@@ -28,7 +37,7 @@ class UserProfileService:
 
     def get_profile(self, user_id: float) -> UserProfileResponseDTO:
         user = self._get_user_or_404(user_id)
-        return UserProfileResponseDTO(id=user.id, sex=user.sex, birth_date=user.birth_date)
+        return _to_profile_dto(user)
 
     def update_profile(self, user_id: float, data: UserProfileUpdateDTO) -> UserProfileResponseDTO:
         user = self._get_user_or_404(user_id)
@@ -43,7 +52,7 @@ class UserProfileService:
                 )
 
         user = self.profile_repo.update_profile(user, data)
-        return UserProfileResponseDTO(id=user.id, sex=user.sex, birth_date=user.birth_date)
+        return _to_profile_dto(user)
 
     def _age_check(self, birth_date: date) -> None:
         age = age_on(birth_date, date.today())
@@ -64,10 +73,10 @@ class UserProfileService:
             missing.append("sex")
         if not user.birth_date:
             missing.append("birth_date")
+        if not user.activity_level:
+            missing.append("activity_level")
         if last_health is None:
             missing.append("measurement")
-        elif not last_health.activity_level:
-            missing.append("activity_level")
 
         return UserOnboardingStatusDTO(complete=not missing, missing=missing)
 

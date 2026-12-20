@@ -64,7 +64,7 @@ class UserDailyCaloriesGoalService:
                 age=age,
                 weight_kg=health.weight,
                 height_cm=health.height,
-                activity_level=health.activity_level,
+                activity_level=user.activity_level,
                 objective=data.objective,
             )
         except ValueError as error:

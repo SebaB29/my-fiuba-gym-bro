@@ -15,7 +15,6 @@ class UserHealthRepository(BaseRepository):
             user_id=user_id,
             weight=user_data.weight,
             height=user_data.height,
-            activity_level=user_data.activity_level,
             date=user_data.date,
         )
 
@@ -28,7 +27,7 @@ class UserHealthRepository(BaseRepository):
         return (
             self.db_session.query(UserHealthData)
             .filter(UserHealthData.user_id == user_id)
-            .order_by(sa.desc(UserHealthData.date))
+            .order_by(sa.desc(UserHealthData.date), sa.desc(UserHealthData.id))
             .all()
         )
 
@@ -36,6 +35,6 @@ class UserHealthRepository(BaseRepository):
         return (
             self.db_session.query(UserHealthData)
             .filter(UserHealthData.user_id == user_id)
-            .order_by(sa.desc(UserHealthData.date))
+            .order_by(sa.desc(UserHealthData.date), sa.desc(UserHealthData.id))
             .first()
         )

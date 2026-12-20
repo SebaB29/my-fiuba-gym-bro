@@ -25,12 +25,12 @@ class UserProfileRepository(BaseRepository):
         """Store the profile and the first measurement together, or neither."""
         user.sex = data.sex
         user.birth_date = data.birth_date
+        user.activity_level = data.activity_level
         self.db_session.add(
             UserHealthData(
                 user_id=user.id,
                 weight=data.weight,
                 height=data.height,
-                activity_level=data.activity_level,
                 date=datetime.combine(data.measured_on, datetime.min.time()),
             )
         )

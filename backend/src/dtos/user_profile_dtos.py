@@ -15,12 +15,20 @@ from src.config.nutrition import (
 class UserProfileUpdateDTO(BaseModel):
     sex: Optional[str] = None
     birth_date: Optional[date] = None
+    activity_level: Optional[str] = None
 
     @field_validator("sex")
     @classmethod
     def _known_sex(cls, value: Optional[str]) -> Optional[str]:
         if value is not None and value not in SEX_OPTIONS:
             raise ValueError(f"sex debe ser uno de: {', '.join(SEX_OPTIONS)}")
+        return value
+
+    @field_validator("activity_level")
+    @classmethod
+    def _known_activity(cls, value: Optional[str]) -> Optional[str]:
+        if value is not None and value not in ACTIVITY_FACTORS:
+            raise ValueError(f"activity_level debe ser uno de: {', '.join(ACTIVITY_FACTORS)}")
         return value
 
 
@@ -31,6 +39,7 @@ class UserProfileResponseDTO(BaseModel):
     id: int
     sex: Optional[str]
     birth_date: Optional[date]
+    activity_level: Optional[str]
 
 
 class UserOnboardingDTO(BaseModel):

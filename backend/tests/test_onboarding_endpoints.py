@@ -28,7 +28,7 @@ def onboarding_user_id(client):
 
 def test_new_user_must_complete_everything(client, onboarding_user_id):
     status = client.get(f"/api/user-profile/{onboarding_user_id}/onboarding-status").json()
-    assert status == {"complete": False, "missing": ["sex", "birth_date", "measurement"]}
+    assert status == {"complete": False, "missing": ["sex", "birth_date", "activity_level", "measurement"]}
 
 
 @pytest.mark.parametrize(
@@ -57,9 +57,11 @@ def test_valid_onboarding_completes_profile_and_first_measurement(client, onboar
     assert profile["sex"] == "Femenino"
     assert profile["birth_date"] == "1995-03-10"
 
+    assert profile["activity_level"] == "Moderado"
+
     last = client.get(f"/api/user-health-data/{onboarding_user_id}/last").json()
     assert last["weight"] == 62.5
-    assert last["activity_level"] == "Moderado"
+    assert "activity_level" not in last
 
 
 def test_completed_onboarding_unlocks_calorie_recommendation(client, onboarding_user_id):
@@ -68,3 +70,16 @@ def test_completed_onboarding_unlocks_calorie_recommendation(client, onboarding_
         json={"objective": "Mantenimiento", "date": "2026-12-20"},
     )
     assert response.status_code == 201
+
+
+def test_latest_measurement_wins_even_when_recorded_on_the_same_day(client, onboarding_user_id):
+    # Regression: two measurements with the same date used to tie, so "last" kept
+    # returning the first one. The most recent insert must win.
+    same_day = {"weight": 60.0, "height": 165, "date": "2026-12-20T00:00:00"}
+    assert client.post(f"/api/user-health-data/{onboarding_user_id}", json=same_day).status_code == 201
+    assert client.post(
+        f"/api/user-health-data/{onboarding_user_id}", json={**same_day, "weight": 59.2}
+    ).status_code == 201
+
+    last = client.get(f"/api/user-health-data/{onboarding_user_id}/last").json()
+    assert last["weight"] == 59.2

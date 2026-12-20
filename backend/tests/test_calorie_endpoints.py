@@ -22,11 +22,12 @@ def test_recommendation_needs_health_data_first(client, new_user_id):
 
 def test_recommendation_uses_stored_profile_and_measurement(client, new_user_id):
     assert client.put(
-        f"/api/user-profile/{new_user_id}", json={"sex": "Masculino", "birth_date": "1990-06-15"}
+        f"/api/user-profile/{new_user_id}",
+        json={"sex": "Masculino", "birth_date": "1990-06-15", "activity_level": "Moderado"},
     ).status_code == 200
     assert client.post(
         f"/api/user-health-data/{new_user_id}",
-        json={"weight": 80, "height": 180, "date": "2026-12-19T09:00:00", "activity_level": "Moderado"},
+        json={"weight": 80, "height": 180, "date": "2026-12-19T09:00:00"},
     ).status_code == 201
 
     response = client.post(
