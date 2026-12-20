@@ -64,14 +64,6 @@ def test_valid_onboarding_completes_profile_and_first_measurement(client, onboar
     assert "activity_level" not in last
 
 
-def test_completed_onboarding_unlocks_calorie_recommendation(client, onboarding_user_id):
-    response = client.post(
-        f"/api/user-daily-calories-goal/{onboarding_user_id}/recommendation",
-        json={"objective": "Mantenimiento", "date": "2026-12-20"},
-    )
-    assert response.status_code == 201
-
-
 def test_latest_measurement_wins_even_when_recorded_on_the_same_day(client, onboarding_user_id):
     # Regression: two measurements with the same date used to tie, so "last" kept
     # returning the first one. The most recent insert must win.

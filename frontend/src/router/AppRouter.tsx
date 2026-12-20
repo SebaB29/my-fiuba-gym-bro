@@ -6,7 +6,6 @@ import { UserHealthData } from "../pages/UserHealthData";
 import { UserDiets } from "../pages/UserDiets";
 import { UserRoutines } from "../pages/UserRoutines";
 import { UserObjectives } from "../pages/UserObjectives";
-import { UserDailyCaloriesGoal } from "../pages/UserDailyCaloriesGoal";
 import { HomePage } from "../pages/Home";
 import { DietsDetail } from "../pages/DietDetail";
 import { ExerciseDetail } from "../pages/RoutineDetail";
@@ -40,9 +39,6 @@ export const AppRouter = () => {
       </Route>
       <Route path="/user-health-data" element={<ProtectedRoute />}>
         <Route path="/user-health-data" element={<UserHealthData />} />
-      </Route>
-      <Route path="/user-daily-calories-goal" element={<ProtectedRoute />}>
-        <Route path="/user-daily-calories-goal" element={<UserDailyCaloriesGoal />} />
       </Route>
       <Route path="/user-routines" element={<ProtectedRoute />}>
         <Route path="/user-routines" element={<UserRoutines />} />

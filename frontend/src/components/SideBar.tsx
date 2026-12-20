@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import React, { useState } from "react";
 import { MdLogout } from "react-icons/md";
-import { FaBars, FaUserCircle, FaHamburger, FaRunning, FaClipboardList, FaHeartbeat, FaTrophy, FaClock } from "react-icons/fa";
+import { FaBars, FaUserCircle, FaHamburger, FaRunning, FaClipboardList, FaHeartbeat, FaTrophy } from "react-icons/fa";
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { GiMeal } from "react-icons/gi";
@@ -26,7 +26,6 @@ export default function SidebarLayout() {
     { label: "Mis objetivos", link: "/user-objectives", icon: FaTrophy },
     { label: "Mis comidas", link: "/user-diets", icon: FaHamburger },
     { label: "Mis ejercicios", link: "/user-routines", icon: FaRunning },
-    { label: "Mis calorías diarias", link: "/user-daily-calories-goal", icon: FaClock },
     { label: "Cerrar Sesión", link: "/", icon: MdLogout, click: true }
   ];
 
