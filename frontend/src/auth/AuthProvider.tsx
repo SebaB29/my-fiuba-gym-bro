@@ -8,6 +8,7 @@ interface User {
     username: string;
     email: string;
     status: boolean;
+    onboardingComplete?: boolean;
 }
 
 // Interfaz del contexto de autenticación
@@ -15,6 +16,7 @@ interface AuthContextType {
     isAuthenticated: boolean;
     user: User | null;
     saveUser: (userData: User) => void;
+    setOnboardingComplete: (value: boolean) => void;
     signOut: () => void;
     getUserId: () => number | null;
     getUserEmail: () => string | null;
@@ -26,6 +28,7 @@ const AuthContext = createContext<AuthContextType>({
     isAuthenticated: false,
     user: null,
     saveUser: () => { },
+    setOnboardingComplete: () => { },
     signOut: () => { },
     getUserId: () => null,
     getUserEmail: () => null,
@@ -53,6 +56,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         localStorage.setItem("user", JSON.stringify(userData));
     }
 
+    function setOnboardingComplete(value: boolean) {
+        setUser((previous) => {
+            if (!previous) return previous;
+            const updated = { ...previous, onboardingComplete: value };
+            localStorage.setItem("user", JSON.stringify(updated));
+            return updated;
+        });
+    }
+
     function signOut() {
         setUser(null);
         setIsAuthenticated(false);
@@ -73,7 +85,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     return (
         <AuthContext.Provider
-            value={{ isAuthenticated, user, saveUser, signOut, getUserId, getUserEmail, getUserName }}
+            value={{ isAuthenticated, user, saveUser, setOnboardingComplete, signOut, getUserId, getUserEmail, getUserName }}
         >
             {children}
         </AuthContext.Provider>

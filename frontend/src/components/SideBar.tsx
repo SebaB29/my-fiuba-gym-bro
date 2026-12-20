@@ -36,8 +36,8 @@ export default function SidebarLayout() {
     navigate('/login')
   }
 
-  if (location.pathname === '/signup' || location.pathname === '/login') {
-    return null; // Don't render anything if we are on the home(registration) page or log in page
+  if (['/signup', '/login', '/onboarding'].includes(location.pathname)) {
+    return null; // No sidebar on the registration, log in or onboarding screens
   }
 
   return (

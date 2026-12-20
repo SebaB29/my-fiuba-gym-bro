@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
-import { ModalSuccess } from '../components/ModalSuccess';
+import { homeRouteFor } from '../utils/onboarding';
 
 export default function SignUp() {
     const [name, setName] = useState("");
@@ -12,7 +12,6 @@ export default function SignUp() {
     const [passwordConfirmation, setPasswordConfirmation] = useState("");
 
     const [errorResponse, setErrorResponse] = useState('');
-    const [showSuccessModal, setShowSuccessModal] = useState(false);
 
     const auth = useAuth();
 
@@ -34,6 +33,7 @@ export default function SignUp() {
 
             if (response.ok) {
                 const userData = await response.json();
+                // A new account always has to complete onboarding first.
                 auth.saveUser({
                     id: userData.id,
                     name: userData.name,
@@ -41,12 +41,9 @@ export default function SignUp() {
                     username: userData.username,
                     email: userData.email,
                     status: userData.status,
+                    onboardingComplete: false,
                 });
-
-                console.log("Registro exitoso");
-                console.log("Auth: ", auth);
                 setErrorResponse('');
-                setShowSuccessModal(true);
             } else {
                 const json = await response.json();
                 setErrorResponse(json.message || "Error en el registro.");
@@ -67,7 +64,7 @@ export default function SignUp() {
     }
 
     if (auth.isAuthenticated) {
-        return <Navigate to="/home" />;
+        return <Navigate to={homeRouteFor(auth.user?.onboardingComplete)} />;
     }
 
     return (
@@ -206,10 +203,6 @@ export default function SignUp() {
                     </p>
                 </div>
             </div>
-            {
-                showSuccessModal &&
-                <ModalSuccess title="¡Registro exitoso!" description="Tu cuenta ha sido creada con éxito." route="/login" button="Iniciar Sesión" />
-            }
         </div >
     );
 }

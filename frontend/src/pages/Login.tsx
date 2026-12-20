@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
+import { fetchOnboardingComplete, homeRouteFor } from '../utils/onboarding';
 
 export default function Login() {
     const [email, setEmail] = useState("");
@@ -29,6 +30,7 @@ export default function Login() {
                 setErrorResponse('');
 
                 const userData = await response.json();
+                const onboardingComplete = await fetchOnboardingComplete(userData.id);
                 auth.saveUser({
                     id: userData.id,
                     name: userData.name,
@@ -36,6 +38,7 @@ export default function Login() {
                     username: userData.username,
                     email: userData.email,
                     status: userData.status,
+                    onboardingComplete,
                 });
             } else {
                 const json = await response.json();
@@ -53,7 +56,7 @@ export default function Login() {
     }
 
     if (auth.isAuthenticated) {
-        return <Navigate to="/home"></Navigate>;
+        return <Navigate to={homeRouteFor(auth.user?.onboardingComplete)} />;
     }
 
     return (

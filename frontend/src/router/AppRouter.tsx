@@ -10,6 +10,7 @@ import { UserDailyCaloriesGoal } from "../pages/UserDailyCaloriesGoal";
 import { HomePage } from "../pages/Home";
 import { DietsDetail } from "../pages/DietDetail";
 import { ExerciseDetail } from "../pages/RoutineDetail";
+import { Onboarding } from "../pages/Onboarding";
 
 {/*Recomendaciones de dietas*/ }
 import { UserRecomendations } from "../pages/DietRecommendation";
@@ -30,6 +31,10 @@ export const AppRouter = () => {
       <Route path="/login" element={<Login />} />
 
       {/* RUTAS PROTEGIDAS */}
+      <Route path="/onboarding" element={<ProtectedRoute />}>
+        <Route path="/onboarding" element={<Onboarding />} />
+      </Route>
+
       <Route path="/home" element={<ProtectedRoute />}>
         <Route path="/home" element={<HomePage />} />
       </Route>
