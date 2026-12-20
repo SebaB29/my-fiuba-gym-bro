@@ -39,3 +39,8 @@ MIN_DAILY_CALORIES: dict[str, int] = {
 AGE_RANGE = (10, 100)
 WEIGHT_RANGE_KG = (25.0, 300.0)
 HEIGHT_RANGE_CM = (100.0, 250.0)
+
+# Activities for body-weight objectives. The target is a weight in kg.
+OBJECTIVE_LOSS_WEIGHT = "Perder peso"
+OBJECTIVE_GAIN_WEIGHT = "Ganar peso"
+WEIGHT_OBJECTIVE_ACTIVITIES = (OBJECTIVE_LOSS_WEIGHT, OBJECTIVE_GAIN_WEIGHT)

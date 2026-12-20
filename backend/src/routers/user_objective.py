@@ -1,7 +1,13 @@
+from typing import List, Optional
+
 from fastapi import APIRouter, status
-from typing import List
 from src.deps.database import DBSessionDependency
-from src.dtos.user_objective_dtos import UserObjectiveCreationDTO, UserObjectiveUpdateDTO, UserObjectiveResponseDTO, UserObjectiveHistoryResponseDTO
+from src.dtos.user_objective_dtos import (
+    UserObjectiveCreationDTO,
+    UserObjectiveHistoryResponseDTO,
+    UserObjectiveResponseDTO,
+    UserObjectiveUpdateDTO,
+)
 from src.services.user_objective import UserObjectiveService
 
 router = APIRouter(prefix="/user-objectives", tags=["UserObjectives"])
@@ -35,13 +41,13 @@ def get_all_user_objectives(user_id: float, db: DBSessionDependency) -> List[Use
 def get_user_objective_history(user_id: float, db: DBSessionDependency) -> List[UserObjectiveHistoryResponseDTO]:
     return UserObjectiveService(db).get_user_objective_history(user_id)
 
+
 @router.get(
     "/{user_id}/last",
-    response_model=UserObjectiveResponseDTO,
-    status_code=status.HTTP_200_OK
+    response_model=Optional[UserObjectiveResponseDTO],
+    status_code=status.HTTP_200_OK,
 )
-
-def get_last_user_objective(user_id: float, db: DBSessionDependency) -> UserObjectiveResponseDTO:
+def get_last_user_objective(user_id: float, db: DBSessionDependency) -> Optional[UserObjectiveResponseDTO]:
     return UserObjectiveService(db).get_last_user_objective(user_id)
 
 

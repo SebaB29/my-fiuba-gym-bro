@@ -1,34 +1,40 @@
-from pydantic import BaseModel
-from datetime import datetime
+from datetime import date, datetime
+from typing import List
+
+from pydantic import BaseModel, Field, field_validator
+from src.config.nutrition import WEIGHT_OBJECTIVE_ACTIVITIES, WEIGHT_RANGE_KG
 
 # ====================== REQUESTS ====================== #
 
+
 class UserObjectiveCreationDTO(BaseModel):
     activity: str
-    current_progress: float
-    objective: float
-    unit_of_measurement: str
-    start_date: datetime
-    end_date: datetime
+    target_weight: float = Field(gt=WEIGHT_RANGE_KG[0], le=WEIGHT_RANGE_KG[1], description="Peso objetivo en kg")
+    end_date: date
+
+    @field_validator("activity")
+    @classmethod
+    def _known_activity(cls, value: str) -> str:
+        if value not in WEIGHT_OBJECTIVE_ACTIVITIES:
+            raise ValueError(f"activity debe ser uno de: {', '.join(WEIGHT_OBJECTIVE_ACTIVITIES)}")
+        return value
 
 
-class UserObjectiveUpdateDTO(BaseModel):
-    activity: str
-    current_progress: float
-    objective: float
-    unit_of_measurement: str
-    start_date: datetime
-    end_date: datetime
+class UserObjectiveUpdateDTO(UserObjectiveCreationDTO):
+    """Same fields as creation: the user can change the target and the end date."""
 
 
 # ====================== RESPONSES ====================== #
 
+
 class UserObjectiveResponseDTO(BaseModel):
     id: int
     activity: str
-    current_progress: float
-    objective: float
-    unit_of_measurement: str
+    unit_of_measurement: str = "kg"
+    start_weight: float
+    target_weight: float
+    current_weight: float
+    progress_percentage: float
     start_date: datetime
     end_date: datetime
 

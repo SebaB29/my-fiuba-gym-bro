@@ -14,8 +14,10 @@ interface Props {
 export type UserObjectiveEntry = {
     id: number;
     activity: string;
-    current_progress: number;
-    objective: number;
+    start_weight: number;
+    target_weight: number;
+    current_weight: number;
+    progress_percentage: number;
     unit_of_measurement: string;
     start_date: string;
     end_date: string;
@@ -89,13 +91,13 @@ export const UserObjectivesList = ({ updateUserObjectives, onUpdateUserObjective
                 ) :
                     <>
                         {userObjectives.length === 0 && !loading ? (
-                            <div className="text-lg text-slate-400 text-center mt-3">Aún no cargaste nada.</div>
+                            <div className="text-lg text-slate-400 text-center mt-3">Todavía no tenés ningún objetivo. Creá uno con el botón de arriba.</div>
                         ) : (
                             <div className="flex-grow overflow-auto">
                                 <div className="grid grid-rows-* gap-4 p-2 ml-2 mr-2">
                                     <div className="space-y-4">
                                         {userObjectives.map((userObjective) => {
-                                            const progress = (userObjective.current_progress / userObjective.objective) * 100;
+                                            const progress = userObjective.progress_percentage;
                                             const startDate = new Date(userObjective.start_date);
                                             const endDate = new Date(userObjective.end_date);
                                             const today = new Date();
@@ -111,7 +113,7 @@ export const UserObjectivesList = ({ updateUserObjectives, onUpdateUserObjective
                                             const formattedToday = today.toLocaleDateString('es-AR');
 
                                             return (
-                                                <div key={1} className="bg-white rounded-xl shadow-md overflow-hidden border border-gray-100 hover:shadow-lg transition-shadow duration-300">
+                                                <div key={userObjective.id} className="bg-white rounded-xl shadow-md overflow-hidden border border-gray-100 hover:shadow-lg transition-shadow duration-300">
                                                     <div className="p-5">
                                                         <div className="flex justify-between items-start mb-3">
                                                             <h3 className="text-lg font-semibold text-gray-800">
@@ -145,7 +147,7 @@ export const UserObjectivesList = ({ updateUserObjectives, onUpdateUserObjective
 
                                                         <div className="mb-4">
                                                             <div className="flex justify-between items-center text-sm text-gray-600 mb-1">
-                                                                <span>Progreso: {userObjective.current_progress} / {userObjective.objective} {userObjective.unit_of_measurement}</span>
+                                                                <span>Peso actual: {userObjective.current_weight} kg · Objetivo: {userObjective.target_weight} kg</span>
                                                                 <span className="font-medium">{Math.min(progress, 100).toFixed(1)}%</span>
                                                             </div>
                                                             <div className="w-full bg-gray-200 rounded-full h-2.5 mb-4">
@@ -156,7 +158,7 @@ export const UserObjectivesList = ({ updateUserObjectives, onUpdateUserObjective
                                                             </div>
 
                                                             <div className="flex justify-between text-xs text-gray-500 mb-1">
-                                                                <span>Inicio: {formattedStartDate}</span>
+                                                                <span>Inicio ({userObjective.start_weight} kg): {formattedStartDate}</span>
                                                                 <span>Hoy: {formattedToday}</span>
                                                                 <span>Fin: {formattedEndDate}</span>
                                                             </div>

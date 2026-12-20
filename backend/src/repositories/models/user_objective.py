@@ -7,6 +7,8 @@ from .user import User
 
 
 class UserObjective(Base):
+    """A body-weight objective: reach `objective` kg (target weight) by `end_date`."""
+
     __tablename__ = "user_objective_data"
 
     id: Mapped[IntPK]
@@ -16,9 +18,9 @@ class UserObjective(Base):
     )
 
     activity: Mapped[Str] = mapped_column()
-    current_progress: Mapped[float] = mapped_column()
-    objective: Mapped[float] = mapped_column()
-    unit_of_measurement: Mapped[Str] = mapped_column()
+    start_weight: Mapped[float] = mapped_column()
+    objective: Mapped[float] = mapped_column()  # target weight, kg
+    unit_of_measurement: Mapped[Str] = mapped_column()  # always "kg"
     start_date: Mapped[datetime] = mapped_column()
     end_date: Mapped[datetime] = mapped_column()
 
@@ -35,8 +37,8 @@ class UserObjectiveHistory(Base):
     )
 
     activity: Mapped[Str] = mapped_column()
-    final_progress: Mapped[float] = mapped_column()
-    objective: Mapped[float] = mapped_column()
+    final_progress: Mapped[float] = mapped_column()  # weight reached, kg
+    objective: Mapped[float] = mapped_column()  # target weight, kg
     unit_of_measurement: Mapped[Str] = mapped_column()
     start_date: Mapped[datetime] = mapped_column()
     end_date: Mapped[datetime] = mapped_column()
@@ -45,4 +47,3 @@ class UserObjectiveHistory(Base):
     created_at: Mapped[datetime] = mapped_column(default=datetime.utcnow)
 
     user: Mapped["User"] = relationship()
-

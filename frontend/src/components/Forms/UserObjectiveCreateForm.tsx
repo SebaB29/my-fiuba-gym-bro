@@ -2,29 +2,23 @@ import React, { useState, useEffect } from "react";
 import { ModalSuccess } from "../ModalSuccess";
 import { ModalConfirm } from "../ModalConfirm";
 import { useAuth } from '../../auth/AuthProvider';
+import { todayLocalISO } from '../../utils/date';
 
 interface Props {
 	setOpenForm: (value: boolean) => void;
 	onNewUserObjective: () => void;
 }
 
+const ACTIVITIES = ['Ganar peso', 'Perder peso'];
+
 export const UserObjectiveCreateForm = ({ setOpenForm, onNewUserObjective }: Props) => {
 	const auth = useAuth();
 	const user_id = auth.getUserId();
 
-	const availableObjectiveCategories = {
-		'Ganar peso': 'Ganar peso',
-		'Perder peso': 'Perder peso',
-	};
-
-	// Function to get unit of measurement based on category
-	const getExampleValue = (): string => {
-		return '1900 cal';
-	};
-
 	const [objectiveCategory, setObjectiveCategory] = useState('');
-	const [objectiveName, setObjectiveName] = useState('');
-	const [endDateTime, setEndDateTime] = useState('');
+	const [targetWeight, setTargetWeight] = useState('');
+	const [endDate, setEndDate] = useState('');
+	const [errorMessage, setErrorMessage] = useState('');
 	const [showSuccessModal, setShowSuccessModal] = useState(false);
 	const [showConfirmModal, setShowConfirmModal] = useState(false);
 	const [existingObjective, setExistingObjective] = useState(false);
@@ -57,6 +51,7 @@ export const UserObjectiveCreateForm = ({ setOpenForm, onNewUserObjective }: Pro
 	}
 
 	async function createUserObjective() {
+		setErrorMessage('');
 		try {
 			const response = await fetch(`http://localhost:8000/api/user-objectives/${user_id}`, {
 				method: 'POST',
@@ -64,21 +59,21 @@ export const UserObjectiveCreateForm = ({ setOpenForm, onNewUserObjective }: Pro
 					'Content-Type': 'application/json',
 				},
 				body: JSON.stringify({
-					"activity": objectiveCategory,
-					"current_progress": 0,
-					"objective": objectiveName,
-					"unit_of_measurement": "",
-					"start_date": new Date().toISOString(),
-					"end_date": endDateTime
+					activity: objectiveCategory,
+					target_weight: Number(targetWeight),
+					end_date: endDate,
 				}),
 			});
 			if (response.ok) {
-				console.log("Creado con exito");
 				setShowSuccessModal(true);
 				onNewUserObjective();
+			} else {
+				const data = await response.json().catch(() => null);
+				setErrorMessage(typeof data?.detail === 'string' ? data.detail : 'Revisá los datos ingresados');
 			}
 		} catch (error) {
 			console.error("Error al realizar la solicitud:", error);
+			setErrorMessage('No se pudo conectar con el servidor');
 		}
 	}
 
@@ -108,43 +103,46 @@ export const UserObjectiveCreateForm = ({ setOpenForm, onNewUserObjective }: Pro
 								id="category"
 								required>
 								<option value="" disabled>Selecciona una actividad</option>
-								{Object.entries(availableObjectiveCategories).map(([key, value]) => (
-									<option key={key} value={key}>
-										{value}
+								{ACTIVITIES.map((activity) => (
+									<option key={activity} value={activity}>
+										{activity}
 									</option>
 								))}
 							</select>
 						</div>
 						<div className="mb-4">
-							<label className="text-start block text-gray-700 text-lg font-bold mb-2" htmlFor="name">
-								Objetivo
+							<label className="text-start block text-gray-700 text-lg font-bold mb-2" htmlFor="target-weight">
+								Peso objetivo (kg)
 							</label>
 							<input
-								value={objectiveName}
-								onChange={(e) => {
-									setObjectiveName(e.target.value);
-									// Update placeholder when category changes
-									const input = e.target;
-									input.placeholder = objectiveCategory ? `ej. ${getExampleValue()}` : '';
-								}}
+								value={targetWeight}
+								onChange={(e) => setTargetWeight(e.target.value)}
 								className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-								id="name"
+								id="target-weight"
 								type="number"
-								placeholder={objectiveCategory ? `ej. ${getExampleValue()}` : ''}
+								step="0.1"
+								min="25"
+								max="300"
+								placeholder="ej. 75"
 								required />
+							<p className="text-start text-sm text-gray-500 mt-1">
+								Tu peso de partida es tu última medición en Mi Salud.
+							</p>
 						</div>
 						<div className="mb-4">
-							<label className="text-start block text-gray-700 text-lg font-bold mb-2" htmlFor="datetime">
-								Fecha y hora de finalización
+							<label className="text-start block text-gray-700 text-lg font-bold mb-2" htmlFor="end-date">
+								Fecha de finalización
 							</label>
 							<input
-								value={endDateTime}
-								onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEndDateTime(e.target.value)}
+								value={endDate}
+								onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEndDate(e.target.value)}
 								className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-								id="datetime"
-								type="datetime-local"
+								id="end-date"
+								type="date"
+								min={todayLocalISO()}
 								required />
 						</div>
+						{errorMessage && <p className="text-red-600 text-start mb-4">{errorMessage}</p>}
 						<div className="flex items-center justify-end">
 							<button onClick={closeForm} className="bg-slate-200 hover:bg-slate-300 text-slate-700 text-center font-semibold mr-4 py-2 px-4 rounded focus:outline-none focus:shadow-outline" type="button">
 								Cerrar
@@ -164,7 +162,7 @@ export const UserObjectiveCreateForm = ({ setOpenForm, onNewUserObjective }: Pro
 			{showConfirmModal && (
 				<ModalConfirm
 					title="Confirmar nuevo objetivo"
-					description="Ya tienes un objetivo activo. Al crear uno nuevo, el objetivo actual será reemplazado. ¿Deseas continuar?"
+					description="Ya tenés un objetivo activo. Al crear uno nuevo, el objetivo actual será reemplazado. ¿Querés continuar?"
 					onConfirm={() => {
 						setShowConfirmModal(false);
 						createUserObjective();

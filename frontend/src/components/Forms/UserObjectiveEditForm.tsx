@@ -9,25 +9,17 @@ interface Props {
 	onUserObjectiveEdited: (id: number) => void;
 }
 
-export const UserObjectiveEditForm = ({ setOpenForm, userObjective , onUserObjectiveEdited }: Props) => {
+const ACTIVITIES = ['Ganar peso', 'Perder peso'];
+
+export const UserObjectiveEditForm = ({ setOpenForm, userObjective, onUserObjectiveEdited }: Props) => {
 	const auth = useAuth();
 	const user_id = auth.getUserId();
 
-	const availableObjectiveCategories = {
-		'Ganar peso': 'Ganar peso',
-		'Perder peso': 'Perder peso',
-	};
-
-
-	// Function to get unit of measurement based on category
-	const getExampleValue = (): string => {
-		return '1900 cal';
-	};
-
 	const [objectiveCategory, setObjectiveCategory] = useState(userObjective.activity);
-	const [objectiveName, setObjectiveName] = useState(userObjective.objective.toString());
-	const [endDateTime, setEndDateTime] = useState(new Date(userObjective.end_date).toISOString().slice(0, 16));
-
+	const [targetWeight, setTargetWeight] = useState(userObjective.target_weight.toString());
+	// The API sends a date-time; only the date part is editable.
+	const [endDate, setEndDate] = useState(userObjective.end_date.slice(0, 10));
+	const [errorMessage, setErrorMessage] = useState('');
 	const [showSuccessModal, setShowSuccessModal] = useState(false);
 
 	function closeForm() {
@@ -39,6 +31,7 @@ export const UserObjectiveEditForm = ({ setOpenForm, userObjective , onUserObjec
 	}
 
 	async function updateUserObjective() {
+		setErrorMessage('');
 		try {
 			const response = await fetch(`http://localhost:8000/api/user-objectives/${user_id}/${userObjective.id}`, {
 				method: 'PUT',
@@ -46,21 +39,21 @@ export const UserObjectiveEditForm = ({ setOpenForm, userObjective , onUserObjec
 					'Content-Type': 'application/json',
 				},
 				body: JSON.stringify({
-					"activity": objectiveCategory,
-					"current_progress": userObjective.current_progress,
-					"objective": objectiveName,
-					"unit_of_measurement": "",
-					"start_date": userObjective.start_date,
-					"end_date": endDateTime
+					activity: objectiveCategory,
+					target_weight: Number(targetWeight),
+					end_date: endDate,
 				}),
 			});
 			if (response.ok) {
-				console.log("Creado con exito");
 				setShowSuccessModal(true);
 				onUserObjectiveEdited(userObjective.id);
+			} else {
+				const data = await response.json().catch(() => null);
+				setErrorMessage(typeof data?.detail === 'string' ? data.detail : 'Revisá los datos ingresados');
 			}
 		} catch (error) {
 			console.error("Error al realizar la solicitud:", error);
+			setErrorMessage('No se pudo conectar con el servidor');
 		}
 	}
 
@@ -75,7 +68,7 @@ export const UserObjectiveEditForm = ({ setOpenForm, userObjective , onUserObjec
 				<div className="fixed inset-0 z-50 bg-gray-500 bg-opacity-75 transition-opacity"></div>
 				<div className="fixed inset-0 z-50 w-screen overflow-y-auto flex justify-center items-center">
 					<form onSubmit={handleSubmit} className="bg-white shadow-md rounded-lg xl:w-2/4 p-10">
-						<div className	="mb-4">
+						<div className="mb-4">
 							<label className="text-start block text-gray-700 text-lg font-bold mb-2" htmlFor="category">
 								Actividad
 							</label>
@@ -85,44 +78,41 @@ export const UserObjectiveEditForm = ({ setOpenForm, userObjective , onUserObjec
 								className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
 								id="category"
 								required>
-								<option value="" disabled>Selecciona una actividad</option>
-								{Object.entries(availableObjectiveCategories).map(([key, value]) => (
-									<option key={key} value={key}>
-										{value}
+								{ACTIVITIES.map((activity) => (
+									<option key={activity} value={activity}>
+										{activity}
 									</option>
 								))}
 							</select>
 						</div>
 						<div className="mb-4">
-							<label className="text-start block text-gray-700 text-lg font-bold mb-2" htmlFor="name">
-								Objetivo
+							<label className="text-start block text-gray-700 text-lg font-bold mb-2" htmlFor="target-weight">
+								Peso objetivo (kg)
 							</label>
 							<input
-								value={objectiveName}
-								onChange={(e) => {
-									setObjectiveName(e.target.value);
-									// Update placeholder when category changes
-									const input = e.target;
-									input.placeholder = objectiveCategory ? `ej. ${getExampleValue()}` : '';
-								}}
+								value={targetWeight}
+								onChange={(e) => setTargetWeight(e.target.value)}
 								className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-								id="name"
+								id="target-weight"
 								type="number"
-								placeholder={objectiveCategory ? `ej. ${getExampleValue()}` : ''}
+								step="0.1"
+								min="25"
+								max="300"
 								required />
 						</div>
 						<div className="mb-4">
-							<label className="text-start block text-gray-700 text-lg font-bold mb-2" htmlFor="datetime">
-								Fecha y hora de finalización
+							<label className="text-start block text-gray-700 text-lg font-bold mb-2" htmlFor="end-date">
+								Fecha de finalización
 							</label>
 							<input
-								value={endDateTime}
-								onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEndDateTime(e.target.value)}
+								value={endDate}
+								onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEndDate(e.target.value)}
 								className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-								id="datetime"
-								type="datetime-local"
+								id="end-date"
+								type="date"
 								required />
 						</div>
+						{errorMessage && <p className="text-red-600 text-start mb-4">{errorMessage}</p>}
 						<div className="flex items-center justify-end">
 							<button onClick={closeForm} className="bg-slate-200 hover:bg-slate-300 text-slate-700 text-center font-semibold mr-4 py-2 px-4 rounded focus:outline-none focus:shadow-outline" type="button">
 								Cerrar
@@ -136,12 +126,12 @@ export const UserObjectiveEditForm = ({ setOpenForm, userObjective , onUserObjec
 			</div>
 
 			{showSuccessModal &&
-				<ModalSuccess 
-					title="¡Actualizado con éxito!" 
-					description="El objetivo ha sido actualizado correctamente" 
-					route="/user-objectives" 
-					button="Volver a mis objetivos" 
-					onClose={handleCloseAll} 
+				<ModalSuccess
+					title="¡Actualizado con éxito!"
+					description="El objetivo ha sido actualizado correctamente"
+					route="/user-objectives"
+					button="Volver a mis objetivos"
+					onClose={handleCloseAll}
 				/>
 			}
 		</>
