@@ -4,6 +4,8 @@ from typing import List
 from sqlalchemy import Date
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from src.services.passwords import verify_password
+
 from .base_model import Base, IntPK, Str
 from .diet import Diet
 from .routine import Routine
@@ -31,5 +33,5 @@ class User(Base):
     )
 
     def check_password(self, password: str) -> bool:
-        # Implement password checking logic here
-        return self.password == password
+        valid, _ = verify_password(self.password, password)
+        return valid
