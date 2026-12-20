@@ -3,13 +3,13 @@ import { ModalSuccess } from "../ModalSuccess";
 import { ModalConfirm } from "../ModalConfirm";
 import { useAuth } from '../../auth/AuthProvider';
 import { todayLocalISO } from '../../utils/date';
+import { API_BASE_URL } from '../../config/api';
+import { WEIGHT_OBJECTIVE_ACTIVITIES } from '../../utils/objectives';
 
 interface Props {
 	setOpenForm: (value: boolean) => void;
 	onNewUserObjective: () => void;
 }
-
-const ACTIVITIES = ['Ganar peso', 'Perder peso'];
 
 export const UserObjectiveCreateForm = ({ setOpenForm, onNewUserObjective }: Props) => {
 	const auth = useAuth();
@@ -25,7 +25,7 @@ export const UserObjectiveCreateForm = ({ setOpenForm, onNewUserObjective }: Pro
 
 	useEffect(() => {
 		// Check if user already has an objective
-		fetch(`http://localhost:8000/api/user-objectives/${user_id}`, {
+		fetch(`${API_BASE_URL}/user-objectives/${user_id}`, {
 			method: 'GET',
 			headers: {
 				'Content-Type': 'application/json',
@@ -53,7 +53,7 @@ export const UserObjectiveCreateForm = ({ setOpenForm, onNewUserObjective }: Pro
 	async function createUserObjective() {
 		setErrorMessage('');
 		try {
-			const response = await fetch(`http://localhost:8000/api/user-objectives/${user_id}`, {
+			const response = await fetch(`${API_BASE_URL}/user-objectives/${user_id}`, {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json',
@@ -103,7 +103,7 @@ export const UserObjectiveCreateForm = ({ setOpenForm, onNewUserObjective }: Pro
 								id="category"
 								required>
 								<option value="" disabled>Selecciona una actividad</option>
-								{ACTIVITIES.map((activity) => (
+								{WEIGHT_OBJECTIVE_ACTIVITIES.map((activity) => (
 									<option key={activity} value={activity}>
 										{activity}
 									</option>

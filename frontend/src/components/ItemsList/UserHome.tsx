@@ -8,6 +8,7 @@ import ejercicios from '../../images/routines/rutinas.jpg';
 import dietas from '../../images/diets/dietas.avif';
 import smartwatch from '../../images/smartwatch.png';
 import garmin from '../../images/garmin.png';
+import { API_BASE_URL } from '../../config/api';
 
 const availableExerciseCategories = {
     "Fuerza": "Fuerza",
@@ -57,7 +58,7 @@ export const UserHome = ({ updateHome, onUpdateHome }: UserHomeProps) => {
 
     const handleSync = async () => {
         try {
-            const response = await fetch(`http://localhost:8000/api/sync/${user_id}`, {
+            const response = await fetch(`${API_BASE_URL}/sync/${user_id}`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -94,7 +95,7 @@ export const UserHome = ({ updateHome, onUpdateHome }: UserHomeProps) => {
                 date = argentinaTime.toISOString();
             }
 
-            const response = await fetch(`http://localhost:8000/api/user-exercises/${user_id}`, {
+            const response = await fetch(`${API_BASE_URL}/user-exercises/${user_id}`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -119,7 +120,7 @@ export const UserHome = ({ updateHome, onUpdateHome }: UserHomeProps) => {
     useEffect(() => {
         const getSyncState = async () => {
             try {
-                const response = await fetch(`http://localhost:8000/api/sync/${user_id}`, {
+                const response = await fetch(`${API_BASE_URL}/sync/${user_id}`, {
                     method: 'GET',
                     headers: {
                         'Content-Type': 'application/json',

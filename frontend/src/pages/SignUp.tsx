@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { homeRouteFor } from '../utils/onboarding';
+import { API_BASE_URL } from '../config/api';
 
 export default function SignUp() {
     const [name, setName] = useState("");
@@ -17,7 +18,7 @@ export default function SignUp() {
 
     async function signUpUser() {
         try {
-            const response = await fetch('http://localhost:8000/api/auth/signup', {
+            const response = await fetch(`${API_BASE_URL}/auth/signup`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

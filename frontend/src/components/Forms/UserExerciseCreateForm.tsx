@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useAuth } from '../../auth/AuthProvider';
+import { API_BASE_URL } from '../../config/api';
 
 
 interface Props {
@@ -35,7 +36,7 @@ export const UserExerciseCreateForm = ({ setOpenForm, onNewUserExercise }: Props
 
 	async function createUserExercise() {
 		try {
-			const response = await fetch(`http://localhost:8000/api/user-exercises/${userId}`, {
+			const response = await fetch(`${API_BASE_URL}/user-exercises/${userId}`, {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json',

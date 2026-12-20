@@ -8,5 +8,3 @@ export const ACTIVITY_LEVELS = [
     { value: 'Intenso', label: 'Intenso (6-7 días por semana)' },
     { value: 'Muy intenso', label: 'Muy intenso (trabajo físico o entrenamiento doble)' },
 ] as const;
-
-export const OBJECTIVES = ['Pérdida de peso', 'Mantenimiento', 'Ganancia de peso'] as const;

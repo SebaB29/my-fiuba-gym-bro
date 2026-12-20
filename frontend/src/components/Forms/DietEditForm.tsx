@@ -4,6 +4,7 @@ import { ModalSuccess } from "../ModalSuccess";
 import { useAuth } from '../../auth/AuthProvider';
 import Loading from '../Loading';
 import { foodCategories } from '../../utils/constants/foodCategories';
+import { API_BASE_URL } from '../../config/api';
 
 interface Props {
 	dietId: number;
@@ -76,7 +77,7 @@ export const DietEditForm = ({ dietId, setOpenForm, onUpdateDiet }: Props) => {
 			setLoading(true);
 			setError('');
 			try {
-				const response = await fetch(`http://localhost:8000/api/users/${user_id}/diets/${dietId}`);
+				const response = await fetch(`${API_BASE_URL}/users/${user_id}/diets/${dietId}`);
 				if (!response.ok) throw new Error('Error al obtener los detalles de la dieta para edición.');
 				const data = await response.json();
 
@@ -144,7 +145,7 @@ export const DietEditForm = ({ dietId, setOpenForm, onUpdateDiet }: Props) => {
 		};
 
 		try {
-			const response = await fetch(`http://localhost:8000/api/users/${user_id}/diets/${dietId}`, {
+			const response = await fetch(`${API_BASE_URL}/users/${user_id}/diets/${dietId}`, {
 				method: 'PUT',
 				headers: {
 					'Content-Type': 'application/json',

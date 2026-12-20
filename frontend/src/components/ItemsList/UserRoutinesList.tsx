@@ -5,6 +5,7 @@ import { RoutineCreateForm } from '../Forms/RoutineCreateForm';
 import { RoutineEditForm } from '../Forms/RoutineEditForm';
 import { ModalConfirm } from '../ModalConfirm';
 import { ModalSuccess } from '../ModalSuccess';
+import { API_BASE_URL } from '../../config/api';
 
 interface Props {
     updateUserRoutines: boolean;
@@ -76,7 +77,7 @@ export const UserRoutinesList = ({ updateUserRoutines, onUpdateUserRoutines }: P
         setLoading(true);
         setError('');
         try {
-            const response = await fetch(`http://localhost:8000/api/users/${user_id}/routines`);
+            const response = await fetch(`${API_BASE_URL}/users/${user_id}/routines`);
             if (!response.ok) throw new Error('Error al obtener la lista de rutinas.');
             const data: RoutineResponse[] = await response.json();
             setUserRoutines(data);
@@ -102,7 +103,7 @@ export const UserRoutinesList = ({ updateUserRoutines, onUpdateUserRoutines }: P
         setLoading(true);
         setError('');
         try {
-            const response = await fetch(`http://localhost:8000/api/users/${user_id}/routines/${routineId}`);
+            const response = await fetch(`${API_BASE_URL}/users/${user_id}/routines/${routineId}`);
             if (!response.ok) throw new Error('Error al obtener los detalles de la rutina.');
             const data: RoutineResponse = await response.json();
             setSelectedRoutine(data);
@@ -129,7 +130,7 @@ export const UserRoutinesList = ({ updateUserRoutines, onUpdateUserRoutines }: P
         setLoading(true);
         setError('');
         try {
-            const response = await fetch(`http://localhost:8000/api/users/${user_id}/routines/${routineToDeleteId}`, {
+            const response = await fetch(`${API_BASE_URL}/users/${user_id}/routines/${routineToDeleteId}`, {
                 method: 'DELETE',
             });
 
@@ -226,7 +227,7 @@ export const UserRoutinesList = ({ updateUserRoutines, onUpdateUserRoutines }: P
                 date: argentinaTime.toISOString()
             };
 
-            const response = await fetch(`http://localhost:8000/api/user-exercises/${user_id}`, {
+            const response = await fetch(`${API_BASE_URL}/user-exercises/${user_id}`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

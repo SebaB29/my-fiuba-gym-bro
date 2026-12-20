@@ -3,6 +3,7 @@ import { useForm, Controller, useFieldArray } from 'react-hook-form';
 import { ModalSuccess } from "../ModalSuccess";
 import { useAuth } from '../../auth/AuthProvider';
 import { foodCategories } from '../../utils/constants/foodCategories';
+import { API_BASE_URL } from '../../config/api';
 
 interface Props {
 	setOpenForm: (value: boolean) => void;
@@ -97,7 +98,7 @@ export const DietCreateForm = ({ setOpenForm, onNewDiet }: Props) => {
 		};
 
 		try {
-			const response = await fetch(`http://localhost:8000/api/users/${user_id}/diets`, {
+			const response = await fetch(`${API_BASE_URL}/users/${user_id}/diets`, {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json',

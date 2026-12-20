@@ -5,6 +5,7 @@ import { DietCreateForm } from '../Forms/DietCreateForm';
 import { DietEditForm } from '../Forms/DietEditForm';
 import { ModalConfirm } from '../ModalConfirm';
 import { ModalSuccess } from '../ModalSuccess';
+import { API_BASE_URL } from '../../config/api';
 
 interface Props {
     updateUserDiets: boolean;
@@ -78,7 +79,7 @@ export const UserDietsList = ({ updateUserDiets, onUpdateUserDiets }: Props) => 
         setLoading(true);
         setError('');
         try {
-            const response = await fetch(`http://localhost:8000/api/users/${user_id}/diets`);
+            const response = await fetch(`${API_BASE_URL}/users/${user_id}/diets`);
             if (!response.ok) throw new Error('Error al obtener la lista de dietas.');
             const data: DietResponse[] = await response.json();
             setUserDiets(data);
@@ -104,7 +105,7 @@ export const UserDietsList = ({ updateUserDiets, onUpdateUserDiets }: Props) => 
         setLoading(true);
         setError('');
         try {
-            const response = await fetch(`http://localhost:8000/api/users/${user_id}/diets/${dietId}`);
+            const response = await fetch(`${API_BASE_URL}/users/${user_id}/diets/${dietId}`);
             if (!response.ok) throw new Error('Error al obtener los detalles de la dieta.');
             const data: DietResponse = await response.json();
             setSelectedDiet(data);
@@ -131,7 +132,7 @@ export const UserDietsList = ({ updateUserDiets, onUpdateUserDiets }: Props) => 
         setLoading(true);
         setError('');
         try {
-            const response = await fetch(`http://localhost:8000/api/users/${user_id}/diets/${dietToDeleteId}`, {
+            const response = await fetch(`${API_BASE_URL}/users/${user_id}/diets/${dietToDeleteId}`, {
                 method: 'DELETE',
             });
 
@@ -242,7 +243,7 @@ export const UserDietsList = ({ updateUserDiets, onUpdateUserDiets }: Props) => 
                 date: argentinaTime.toISOString()
             };
 
-            const response = await fetch(`http://localhost:8000/api/user-foods/${user_id}`, {
+            const response = await fetch(`${API_BASE_URL}/user-foods/${user_id}`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

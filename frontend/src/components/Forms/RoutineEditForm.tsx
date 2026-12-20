@@ -4,6 +4,7 @@ import { ModalSuccess } from "../ModalSuccess";
 import { useAuth } from '../../auth/AuthProvider';
 import Loading from '../Loading';
 import { exerciseCategories } from '../../utils/constants/exerciseCategories';
+import { API_BASE_URL } from '../../config/api';
 
 interface Props {
     routineId: number;
@@ -77,7 +78,7 @@ export const RoutineEditForm = ({ routineId, setOpenForm, onUpdateRoutine }: Pro
             setLoading(true);
             setError('');
             try {
-                const response = await fetch(`http://localhost:8000/api/users/${user_id}/routines/${routineId}`);
+                const response = await fetch(`${API_BASE_URL}/users/${user_id}/routines/${routineId}`);
                 if (!response.ok) throw new Error('Error al obtener los detalles de la rutina para edición.');
                 const data = await response.json();
 
@@ -148,7 +149,7 @@ export const RoutineEditForm = ({ routineId, setOpenForm, onUpdateRoutine }: Pro
         };
 
         try {
-            const response = await fetch(`http://localhost:8000/api/users/${user_id}/routines/${routineId}`, {
+            const response = await fetch(`${API_BASE_URL}/users/${user_id}/routines/${routineId}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',

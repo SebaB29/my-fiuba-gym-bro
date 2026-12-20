@@ -3,6 +3,7 @@ import { useForm, Controller, useFieldArray } from 'react-hook-form';
 import { ModalSuccess } from "../ModalSuccess";
 import { useAuth } from '../../auth/AuthProvider';
 import { exerciseCategories } from '../../utils/constants/exerciseCategories';
+import { API_BASE_URL } from '../../config/api';
 
 interface Props {
     setOpenForm: (value: boolean) => void;
@@ -99,7 +100,7 @@ export const RoutineCreateForm = ({ setOpenForm, onNewRoutine }: Props) => {
         };
 
         try {
-            const response = await fetch(`http://localhost:8000/api/users/${user_id}/routines`, {
+            const response = await fetch(`${API_BASE_URL}/users/${user_id}/routines`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

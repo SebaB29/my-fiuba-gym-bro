@@ -1,9 +1,8 @@
-"""Daily calorie goal calculation.
+"""Maintenance calorie estimate (TDEE).
 
 Pure functions only: no database or HTTP access, so the rules can be tested in
-isolation. Uses the Mifflin-St Jeor equation for basal metabolic rate (BMR),
-scales it by an activity factor to get total daily energy expenditure (TDEE),
-and then adjusts it for the chosen objective.
+isolation. Uses the Mifflin-St Jeor equation for basal metabolic rate (BMR) and
+scales it by an activity factor.
 """
 
 from datetime import date
@@ -13,9 +12,6 @@ from src.config.nutrition import (
     ACTIVITY_FACTORS,
     AGE_RANGE,
     HEIGHT_RANGE_CM,
-    MIN_DAILY_CALORIES,
-    OBJECTIVE_ADJUSTMENTS,
-    SEX_FEMALE,
     SEX_MALE,
     SEX_OPTIONS,
     WEIGHT_RANGE_KG,
@@ -42,16 +38,15 @@ def _check_range(name: str, value: float, bounds: tuple[float, float]) -> None:
         raise ValueError(f"{name} debe estar entre {low:g} y {high:g}")
 
 
-def calculate_daily_calories(
+def maintenance_calories(
     *,
     sex: Optional[str],
     age: Optional[int],
     weight_kg: float,
     height_cm: float,
     activity_level: Optional[str],
-    objective: str,
 ) -> int:
-    """Recommended daily calories for the given profile and objective.
+    """Estimated kcal per day needed to keep the current weight.
 
     Raises ValueError with a user-facing message when the input is incomplete or
     out of range, so the caller can report it instead of guessing.
@@ -62,16 +57,10 @@ def calculate_daily_calories(
         raise ValueError("Falta la fecha de nacimiento del usuario")
     if activity_level not in ACTIVITY_FACTORS:
         raise ValueError("Falta el nivel de actividad o no es válido")
-    if objective not in OBJECTIVE_ADJUSTMENTS:
-        raise ValueError("El objetivo no es válido")
 
     _check_range("La edad", age, AGE_RANGE)
     _check_range("El peso", weight_kg, WEIGHT_RANGE_KG)
     _check_range("La altura", height_cm, HEIGHT_RANGE_CM)
 
     bmr = basal_metabolic_rate(sex, age, weight_kg, height_cm)
-    maintenance = bmr * ACTIVITY_FACTORS[activity_level]
-    target = maintenance + OBJECTIVE_ADJUSTMENTS[objective]
-
-    return round(max(target, MIN_DAILY_CALORIES[sex]))
-
+    return round(bmr * ACTIVITY_FACTORS[activity_level])

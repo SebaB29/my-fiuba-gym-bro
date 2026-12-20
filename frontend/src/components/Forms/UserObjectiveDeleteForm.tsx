@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { UserObjectiveEntry } from '../ItemsList/UserObjectivesList';
+import { API_BASE_URL } from '../../config/api';
 
 interface Props {
     open: boolean;
@@ -26,7 +27,7 @@ export const UserObjectiveDeleteForm: React.FC<Props> = ({
         setError(null);
 
         try {
-            const response = await fetch(`http://localhost:8000/api/user-objectives/${user_id}/${userObjective.id}`, {
+            const response = await fetch(`${API_BASE_URL}/user-objectives/${user_id}/${userObjective.id}`, {
                 method: 'DELETE',
             });
 

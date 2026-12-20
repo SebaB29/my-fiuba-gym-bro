@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../../auth/AuthProvider';
 import { useNavigate, useParams } from 'react-router-dom';
 import { routines } from '../../utils/constants/exercises';
+import { API_BASE_URL } from '../../config/api';
+import { ACTIVITY_GAIN_WEIGHT, ACTIVITY_LOSS_WEIGHT } from '../../utils/objectives';
 
 const categoryColors: Record<string, { colorFrom: string; colorTo: string }> = {
     '1.0': { colorFrom: 'from-blue-300', colorTo: 'to-blue-400' },
@@ -40,12 +42,7 @@ interface RoutineForm {
     exercises: ExerciseEntryForm[];
 }
 
-interface UserExerciseDetailListProps {
-    updateUserExerciseDetail: boolean;
-    onUpdateUserExerciseDetail: (value: boolean) => void;
-}
-
-export const UserExerciseDetailList = ({ updateUserExerciseDetail, onUpdateUserExerciseDetail }: UserExerciseDetailListProps) => {
+export const UserExerciseDetailList = () => {
     const auth = useAuth();
     const user_id = auth.getUserId();
     const navigate = useNavigate();
@@ -61,18 +58,18 @@ export const UserExerciseDetailList = ({ updateUserExerciseDetail, onUpdateUserE
         if (type === '0') {
             // Fetch health data and objectives in parallel
             Promise.all([
-                fetch(`http://localhost:8000/api/user-health-data/${user_id}/last`).then(res => {
+                fetch(`${API_BASE_URL}/user-health-data/${user_id}/last`).then(res => {
                     if (!res.ok) throw new Error('Error al obtener datos de salud');
                     return res.json();
                 }),
-                fetch(`http://localhost:8000/api/user-objectives/${user_id}/last`).then(res => {
+                fetch(`${API_BASE_URL}/user-objectives/${user_id}/last`).then(res => {
                     if (!res.ok) throw new Error('Error al obtener objetivos');
                     return res.json();
                 }).catch(() => []) // Return empty array if objectives don't exist yet
             ])
                 .then(([healthData, last_objective]) => {
                     const { weight, height } = healthData;
-                    const { activity, current_progress, objective, unit_of_measurement, start_date, end_date } = last_objective;
+                    const { activity } = last_objective;
 
                     // Set diet type based on weight/height ratio
                     if (weight > height) setSelectedType('2.0');
@@ -81,8 +78,8 @@ export const UserExerciseDetailList = ({ updateUserExerciseDetail, onUpdateUserE
                     else setSelectedType('1.0');
 
                     // Set diet based on activity
-                    if (activity === 'Ganar peso') setSelectedType('3.0');
-                    else if (activity === 'Perder peso') setSelectedType('2.0');
+                    if (activity === ACTIVITY_GAIN_WEIGHT) setSelectedType('3.0');
+                    else if (activity === ACTIVITY_LOSS_WEIGHT) setSelectedType('2.0');
 
                     setLoading(false);
                 })
@@ -111,7 +108,7 @@ export const UserExerciseDetailList = ({ updateUserExerciseDetail, onUpdateUserE
         };
 
         try {
-            const response = await fetch(`http://localhost:8000/api/users/${user_id}/routines`, {
+            const response = await fetch(`${API_BASE_URL}/users/${user_id}/routines`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -123,7 +120,6 @@ export const UserExerciseDetailList = ({ updateUserExerciseDetail, onUpdateUserE
                 setShowSuccessModal(true);
                 setTimeout(() => {
                     setShowSuccessModal(false);
-                    onUpdateUserExerciseDetail(true);
                 }, 1000);
                 console.log('✅ Rutina añadida exitosamente');
             } else {

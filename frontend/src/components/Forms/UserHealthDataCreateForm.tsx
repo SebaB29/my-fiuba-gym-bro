@@ -3,6 +3,7 @@ import { ModalSuccess } from "../ModalSuccess";
 import { useAuth } from '../../auth/AuthProvider';
 import { UserHealthDataEntry } from '../ItemsList/UserHealthDataList'
 import { todayLocalISO } from '../../utils/date';
+import { API_BASE_URL } from '../../config/api';
 
 interface Props {
 	setOpenForm: (value: boolean) => void;
@@ -24,7 +25,7 @@ export const UserHealthDataCreateForm = ({ setOpenForm, onNewUserHealthData }: P
 	const [showSuccessModal, setShowSuccessModal] = useState(false);
 
 	useEffect(() => {
-		fetch(`http://localhost:8000/api/user-health-data/${user_id}/last`)
+		fetch(`${API_BASE_URL}/user-health-data/${user_id}/last`)
 			.then(response => (response.ok ? response.json() : null))
 			.then(data => setLastUserHealthData(data))
 			.catch(() => setLastUserHealthData(null));
@@ -48,7 +49,7 @@ export const UserHealthDataCreateForm = ({ setOpenForm, onNewUserHealthData }: P
 	async function createUserHealthData() {
 		setError(null);
 		try {
-			const response = await fetch(`http://localhost:8000/api/user-health-data/${user_id}`, {
+			const response = await fetch(`${API_BASE_URL}/user-health-data/${user_id}`, {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json',

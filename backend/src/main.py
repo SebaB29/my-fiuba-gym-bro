@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 
 from .config.api_metadata import FASTAPI_METADATA
+from .config.env import CORS_ORIGINS
 from .config.migrations import run_migrations
 from .routers.diets import router as diets_router
 from .routers.routines import router as routines_router
@@ -13,7 +14,7 @@ from .routers.user_auth import router as user_auth_router
 from .routers.user_exercises import router as user_exercises_router
 from .routers.user_foods import router as user_foods_router
 from .routers.user_health_data import router as users_router
-from .routers.user_objective import router as user_objective
+from .routers.user_objective import router as user_objective_router
 from .routers.user_profile import router as user_profile_router
 from .routers.user_sincronization import router as user_app_sync
 
@@ -31,7 +32,7 @@ app = FastAPI(**FASTAPI_METADATA, lifespan=lifespan)  # type: ignore
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=CORS_ORIGINS,
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -39,7 +40,7 @@ app.add_middleware(
 
 app.include_router(user_auth_router)
 app.include_router(users_router)
-app.include_router(user_objective)
+app.include_router(user_objective_router)
 app.include_router(user_foods_router)
 app.include_router(user_exercises_router)
 app.include_router(diets_router)

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from '../../auth/AuthProvider';
 import Loading from "../Loading";
+import { API_BASE_URL } from '../../config/api';
 
 
 interface Props {
@@ -32,7 +33,7 @@ export const UserFoodEditForm = ({ userFoodId, setOpenForm, onEditUserFood }: Pr
 
 	async function fetchData() {
 		try {
-			const response = await fetch(`http://localhost:8000/api/user-foods/${userId}/foods/${userFoodId}`, {
+			const response = await fetch(`${API_BASE_URL}/user-foods/${userId}/foods/${userFoodId}`, {
 				method: 'GET'
 			});
 			if (response.ok) {
@@ -63,7 +64,7 @@ export const UserFoodEditForm = ({ userFoodId, setOpenForm, onEditUserFood }: Pr
 
 	async function updateUserFood() {
 		try {
-			const response = await fetch(`http://localhost:8000/api/user-foods/${userId}/foods/${userFoodId}`, {
+			const response = await fetch(`${API_BASE_URL}/user-foods/${userId}/foods/${userFoodId}`, {
 				method: 'PUT',
 				headers: {
 					'Content-Type': 'application/json',

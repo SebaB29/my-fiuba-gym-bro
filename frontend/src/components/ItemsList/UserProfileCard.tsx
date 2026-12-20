@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../../auth/AuthProvider';
 import { ACTIVITY_LEVELS, SEX_OPTIONS } from '../../utils/nutrition';
 import { todayLocalISO } from '../../utils/date';
+import { API_BASE_URL } from '../../config/api';
 
 type Profile = {
     id: number;
@@ -37,7 +38,7 @@ export const UserProfileCard = () => {
     const [saving, setSaving] = useState(false);
 
     const loadProfile = () => {
-        fetch(`http://localhost:8000/api/user-profile/${user_id}`)
+        fetch(`${API_BASE_URL}/user-profile/${user_id}`)
             .then(response => (response.ok ? response.json() : null))
             .then(data => setProfile(data))
             .catch(() => setProfile(null));
@@ -60,7 +61,7 @@ export const UserProfileCard = () => {
         setSaving(true);
         setError(null);
         try {
-            const response = await fetch(`http://localhost:8000/api/user-profile/${user_id}`, {
+            const response = await fetch(`${API_BASE_URL}/user-profile/${user_id}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ sex, birth_date: birthDate, activity_level: activityLevel }),

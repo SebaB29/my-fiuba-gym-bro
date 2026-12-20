@@ -5,6 +5,7 @@ import { useAuth } from '../../auth/AuthProvider';
 import { ModalSuccess } from '../ModalSuccess';
 import { ModalConfirm } from '../ModalConfirm';
 import { UserFoodEditForm } from '../Forms/UserFoodEditForm';
+import { API_BASE_URL } from '../../config/api';
 
 interface Props {
     updateUserFoods: boolean;
@@ -39,7 +40,7 @@ export const UserFoodsList = ({ updateUserFoods, onUpdateUserFoods }: Props) => 
     const [loading, setLoading] = useState(true);
 
     const fetchData = () => {
-        fetch(`http://localhost:8000/api/user-foods/${userId}`, {
+        fetch(`${API_BASE_URL}/user-foods/${userId}`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
@@ -107,7 +108,7 @@ export const UserFoodsList = ({ updateUserFoods, onUpdateUserFoods }: Props) => 
         setLoading(true);
 
         try {
-            fetch(`http://localhost:8000/api/user-foods/${userId}/foods/${userFoodIdToDelete}`, {
+            fetch(`${API_BASE_URL}/user-foods/${userId}/foods/${userFoodIdToDelete}`, {
                 method: 'DELETE',
             });
         } catch (error) {

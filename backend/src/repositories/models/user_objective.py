@@ -45,6 +45,6 @@ class UserObjectiveHistory(Base):
     end_date: Mapped[datetime] = mapped_column()
     completion_percentage: Mapped[float] = mapped_column()
     status: Mapped[Str] = mapped_column()  # 'completed' or 'failed'
-    created_at: Mapped[datetime] = mapped_column(default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(default=datetime.now)
 
     user: Mapped["User"] = relationship()

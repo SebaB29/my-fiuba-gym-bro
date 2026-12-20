@@ -3,8 +3,12 @@ FROM node:20-alpine AS build
 
 WORKDIR /app
 
+# Vite inlines VITE_* variables at build time, so the API URL is a build argument.
+ARG VITE_API_URL
+ENV VITE_API_URL=${VITE_API_URL}
+
 COPY ./frontend/package*.json ./
-RUN npm install
+RUN npm ci
 
 COPY ./frontend .
 RUN npm run build
@@ -14,14 +18,10 @@ FROM node:20
 
 WORKDIR /app
 
-# Install serve globally
 RUN npm install -g serve
 
-# Copy the build output from the first stage
 COPY --from=build /app/dist ./dist
 
-# Expose the port used by serve
 EXPOSE 8080
 
-# Start the app
 CMD ["serve", "-s", "dist", "-l", "8080"]

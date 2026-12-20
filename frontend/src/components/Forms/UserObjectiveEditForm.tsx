@@ -2,14 +2,14 @@ import React, { useState } from "react";
 import { ModalSuccess } from "../ModalSuccess";
 import { useAuth } from '../../auth/AuthProvider';
 import { UserObjectiveEntry } from '../ItemsList/UserObjectivesList';
+import { API_BASE_URL } from '../../config/api';
+import { WEIGHT_OBJECTIVE_ACTIVITIES } from '../../utils/objectives';
 
 interface Props {
 	setOpenForm: (value: boolean) => void;
 	userObjective: UserObjectiveEntry;
 	onUserObjectiveEdited: (id: number) => void;
 }
-
-const ACTIVITIES = ['Ganar peso', 'Perder peso'];
 
 export const UserObjectiveEditForm = ({ setOpenForm, userObjective, onUserObjectiveEdited }: Props) => {
 	const auth = useAuth();
@@ -33,7 +33,7 @@ export const UserObjectiveEditForm = ({ setOpenForm, userObjective, onUserObject
 	async function updateUserObjective() {
 		setErrorMessage('');
 		try {
-			const response = await fetch(`http://localhost:8000/api/user-objectives/${user_id}/${userObjective.id}`, {
+			const response = await fetch(`${API_BASE_URL}/user-objectives/${user_id}/${userObjective.id}`, {
 				method: 'PUT',
 				headers: {
 					'Content-Type': 'application/json',
@@ -78,7 +78,7 @@ export const UserObjectiveEditForm = ({ setOpenForm, userObjective, onUserObject
 								className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
 								id="category"
 								required>
-								{ACTIVITIES.map((activity) => (
+								{WEIGHT_OBJECTIVE_ACTIVITIES.map((activity) => (
 									<option key={activity} value={activity}>
 										{activity}
 									</option>

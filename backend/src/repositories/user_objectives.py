@@ -86,7 +86,7 @@ class UserObjectiveRepository(BaseRepository):
                 end_date=user_objective.end_date,
                 completion_percentage=completion_percentage,
                 status=status,
-                created_at=datetime.utcnow(),
+                created_at=datetime.now(),
             )
         )
         self.db_session.delete(user_objective)

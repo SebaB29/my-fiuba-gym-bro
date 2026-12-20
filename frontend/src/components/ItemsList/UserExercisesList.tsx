@@ -5,6 +5,7 @@ import Loading from '../Loading';
 import { useAuth } from '../../auth/AuthProvider';
 import { ModalSuccess } from '../ModalSuccess';
 import { ModalConfirm } from '../ModalConfirm';
+import { API_BASE_URL } from '../../config/api';
 
 interface Props {
     updateUserExercises: boolean;
@@ -40,7 +41,7 @@ export const UserExercisesList = ({ updateUserExercises, onUpdateUserExercises }
     const [loading, setLoading] = useState(true);
 
     const fetchData = () => {
-        fetch(`http://localhost:8000/api/user-exercises/${userId}`, {
+        fetch(`${API_BASE_URL}/user-exercises/${userId}`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
@@ -108,7 +109,7 @@ export const UserExercisesList = ({ updateUserExercises, onUpdateUserExercises }
         setLoading(true);
 
         try {
-            fetch(`http://localhost:8000/api/user-exercises/${userId}/exercises/${userExerciseIdToDelete}`, {
+            fetch(`${API_BASE_URL}/user-exercises/${userId}/exercises/${userExerciseIdToDelete}`, {
                 method: 'DELETE',
             });
         } catch (error) {

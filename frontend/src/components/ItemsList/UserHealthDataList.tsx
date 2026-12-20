@@ -4,6 +4,7 @@ import { WeightChart } from '../Charts/WeightChart';
 import { UserProfileCard } from './UserProfileCard';
 import { useAuth } from '../../auth/AuthProvider';
 import Loading from '../Loading';
+import { API_BASE_URL } from '../../config/api';
 
 
 interface Props {
@@ -29,7 +30,7 @@ export const UserHealthDataList = ({ updateUserHealthData, onUpdateUserHealthDat
     const [loading, setLoading] = useState(false);
 
     const fetchData = () => {
-        fetch(`http://localhost:8000/api/user-health-data/${user_id}`, {
+        fetch(`${API_BASE_URL}/user-health-data/${user_id}`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
@@ -47,7 +48,7 @@ export const UserHealthDataList = ({ updateUserHealthData, onUpdateUserHealthDat
             })
             .catch(error => console.error('Error fetching data:', error));
 
-        fetch(`http://localhost:8000/api/user-health-data/${user_id}/last`, {
+        fetch(`${API_BASE_URL}/user-health-data/${user_id}/last`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',

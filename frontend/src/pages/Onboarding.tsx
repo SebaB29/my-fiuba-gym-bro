@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { todayLocalISO } from '../utils/date';
 import { ACTIVITY_LEVELS, SEX_OPTIONS } from '../utils/nutrition';
+import { API_BASE_URL } from '../config/api';
 
 // Error details from FastAPI: a string for HTTPException, a list for validation errors.
 const errorMessage = async (response: Response): Promise<string> => {
@@ -40,7 +41,7 @@ export const Onboarding = () => {
         set_error(null);
         set_submitting(true);
         try {
-            const response = await fetch(`http://localhost:8000/api/user-profile/${user_id}/onboarding`, {
+            const response = await fetch(`${API_BASE_URL}/user-profile/${user_id}/onboarding`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

@@ -1,10 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { UserObjectiveCreateForm } from '../Forms/UserObjectiveCreateForm';
 import { UserObjectiveDeleteForm } from '../Forms/UserObjectiveDeleteForm';
 import Loading from '../Loading';
 import { useAuth } from '../../auth/AuthProvider';
 import { FaEdit, FaTrash } from 'react-icons/fa';
 import { UserObjectiveEditForm } from '../Forms/UserObjectiveEditForm';
+import { API_BASE_URL } from '../../config/api';
 
 interface Props {
     updateUserObjectives: boolean;
@@ -37,8 +38,8 @@ export const UserObjectivesList = ({ updateUserObjectives, onUpdateUserObjective
     const [selectedObjective, setSelectedObjective] = useState<UserObjectiveEntry | null>(null);
     const [loading, setLoading] = useState(false);
 
-    const fetchData = () => {
-        fetch(`http://localhost:8000/api/user-objectives/${user_id}`, {
+    const fetchData = useCallback(() => {
+        fetch(`${API_BASE_URL}/user-objectives/${user_id}`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
@@ -58,14 +59,14 @@ export const UserObjectivesList = ({ updateUserObjectives, onUpdateUserObjective
                 setLoading(false);
             })
             .catch(error => console.error('Error fetching data:', error));
-    };
+    }, [user_id]);
 
     useEffect(() => {
         if (updateUserObjectives) {
             fetchData();
             onUpdateUserObjectives(false);
         }
-    }, [updateUserObjectives]);
+    }, [updateUserObjectives, fetchData, onUpdateUserObjectives]);
 
     const handleNewUserObjective = () => {
         fetchData();
@@ -74,7 +75,7 @@ export const UserObjectivesList = ({ updateUserObjectives, onUpdateUserObjective
     useEffect(() => {
         setLoading(true);
         fetchData();
-    }, []);
+    }, [fetchData]);
 
     return (
         <div className="h-full flex flex-col overflow-ayto">

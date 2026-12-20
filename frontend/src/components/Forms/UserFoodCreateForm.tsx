@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ModalSuccess } from "../ModalSuccess";
 import { useAuth } from '../../auth/AuthProvider';
+import { API_BASE_URL } from '../../config/api';
 
 
 interface Props {
@@ -33,7 +34,7 @@ export const UserFoodCreateForm = ({ setOpenForm, onNewUserFood }: Props) => {
 
 	async function createUserFood() {
 		try {
-			const response = await fetch(`http://localhost:8000/api/user-foods/${user_id}`, {
+			const response = await fetch(`${API_BASE_URL}/user-foods/${user_id}`, {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json',

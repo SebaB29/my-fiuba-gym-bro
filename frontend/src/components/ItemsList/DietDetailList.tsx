@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../../auth/AuthProvider';
 import { useNavigate, useParams } from 'react-router-dom';
 import { diets } from '../../utils/constants/diets';
+import { API_BASE_URL } from '../../config/api';
+import { ACTIVITY_GAIN_WEIGHT, ACTIVITY_LOSS_WEIGHT } from '../../utils/objectives';
 
 const categoryColors: Record<string, { colorFrom: string; colorTo: string }> = {
     '0': { colorFrom: 'from-emerald-800', colorTo: 'to-emerald-500' },
@@ -38,12 +40,7 @@ interface DietForm {
     meals: DietMealEntryForm[];
 }
 
-interface UserDietsDetailProps {
-    updateUserDietsDetail: boolean;
-    onUpdateUserDietsDetail: (value: boolean) => void;
-}
-
-export const UserDietsDetail = ({ updateUserDietsDetail, onUpdateUserDietsDetail }: UserDietsDetailProps) => {
+export const UserDietsDetail = () => {
     const auth = useAuth();
     const user_id = auth.getUserId();
     const navigate = useNavigate();
@@ -58,11 +55,11 @@ export const UserDietsDetail = ({ updateUserDietsDetail, onUpdateUserDietsDetail
         if (type === '0') {
             // Fetch health data and objectives in parallel
             Promise.all([
-                fetch(`http://localhost:8000/api/user-health-data/${user_id}/last`).then(res => {
+                fetch(`${API_BASE_URL}/user-health-data/${user_id}/last`).then(res => {
                     if (!res.ok) throw new Error('Error al obtener datos de salud');
                     return res.json();
                 }),
-                fetch(`http://localhost:8000/api/user-objectives/${user_id}/last`).then(res => {
+                fetch(`${API_BASE_URL}/user-objectives/${user_id}/last`).then(res => {
                     if (!res.ok) throw new Error('Error al obtener objetivos');
                     return res.json();
                 }).catch(() => []) // Return empty array if objectives don't exist yet
@@ -78,8 +75,8 @@ export const UserDietsDetail = ({ updateUserDietsDetail, onUpdateUserDietsDetail
                     else setSelectedType('4');
 
                     // Set diet based on activity
-                    if (activity === 'Ganar peso') setSelectedType('3');
-                    else if (activity === 'Perder peso') setSelectedType('1');
+                    if (activity === ACTIVITY_GAIN_WEIGHT) setSelectedType('3');
+                    else if (activity === ACTIVITY_LOSS_WEIGHT) setSelectedType('1');
 
                     setLoading(false);
                 })
@@ -107,7 +104,7 @@ export const UserDietsDetail = ({ updateUserDietsDetail, onUpdateUserDietsDetail
         };
 
         try {
-            const response = await fetch(`http://localhost:8000/api/users/${user_id}/diets`, {
+            const response = await fetch(`${API_BASE_URL}/users/${user_id}/diets`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -119,7 +116,6 @@ export const UserDietsDetail = ({ updateUserDietsDetail, onUpdateUserDietsDetail
                 setShowSuccessModal(true);
                 setTimeout(() => {
                     setShowSuccessModal(false);
-                    onUpdateUserDietsDetail(true);
                 }, 1000);
                 console.log('✅ Dieta añadida exitosamente');
             } else {

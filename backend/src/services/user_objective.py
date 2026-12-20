@@ -4,7 +4,6 @@ from typing import Optional
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
-from src.config.nutrition import OBJECTIVE_MAINTENANCE
 from src.dtos.user_objective_dtos import (
     UserObjectiveCreationDTO,
     UserObjectiveHistoryResponseDTO,
@@ -17,7 +16,7 @@ from src.repositories.user_foods import UserFoodsRepository
 from src.repositories.user_health_data import UserHealthRepository
 from src.repositories.user_objectives import UserObjectiveRepository
 from src.repositories.user_profile import UserProfileRepository
-from src.services.calorie_calculator import age_on, calculate_daily_calories
+from src.services.calorie_calculator import age_on, maintenance_calories
 from src.services.weight_objective import (
     ENERGY_PER_KG,
     calculate_progress_kg,
@@ -48,20 +47,19 @@ class UserObjectiveService:
     def _baseline(self, user_id: float, on: date) -> Optional[float]:
         """Maintenance calories (TDEE) from the profile and last measurement.
 
-        Not the stored daily goal: that one already includes the weight-loss or gain adjustment.
+        Estimated from the profile and the last measurement, which is what the calorie balance compares against.
         """
         user = self.profile_repo.get_user(user_id)
         health = self.health_repo.get_last_user_health_data(user_id)
         if user is None or health is None or not (user.sex and user.birth_date and user.activity_level):
             return None
         try:
-            return calculate_daily_calories(
+            return maintenance_calories(
                 sex=user.sex,
                 age=age_on(user.birth_date, on),
                 weight_kg=health.weight,
                 height_cm=health.height,
                 activity_level=user.activity_level,
-                objective=OBJECTIVE_MAINTENANCE,
             )
         except ValueError:
             return None

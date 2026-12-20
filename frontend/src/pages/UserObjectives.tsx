@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { UserObjectivesList } from "../components/ItemsList/UserObjectivesList";
 import { UserObjectivesCharts } from "../components/Charts/UserObjectivesCharts";
 import { useAuth } from '../auth/AuthProvider';
+import { API_BASE_URL } from '../config/api';
 
 // import './Styles/user_exercise.css';
 // import './Styles/BackButton.css';
@@ -21,7 +22,7 @@ export const UserObjectives = () => {
 
     useEffect(() => {
         if (user_id) {
-            fetch(`http://localhost:8000/api/user-objectives/${user_id}/history`)
+            fetch(`${API_BASE_URL}/user-objectives/${user_id}/history`)
                 .then(res => res.json())
                 .then(data => setHistory(data))
                 .catch(() => setHistory([]));
