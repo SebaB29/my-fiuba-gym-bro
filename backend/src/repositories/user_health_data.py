@@ -15,6 +15,7 @@ class UserHealthRepository(BaseRepository):
             user_id=user_id,
             weight=user_data.weight,
             height=user_data.height,
+            activity_level=user_data.activity_level,
             date=user_data.date,
         )
 

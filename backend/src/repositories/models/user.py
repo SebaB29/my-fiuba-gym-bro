@@ -1,5 +1,7 @@
+from datetime import date
 from typing import List
 
+from sqlalchemy import Date
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .base_model import Base, IntPK, Str
@@ -16,6 +18,9 @@ class User(Base):
     password: Mapped[Str]
     name: Mapped[Str]
     surname: Mapped[Str]
+    # Used to estimate basal metabolic rate. Optional until the user fills them in.
+    sex: Mapped[Str | None] = mapped_column(nullable=True)  # 'Masculino' | 'Femenino'
+    birth_date: Mapped[date | None] = mapped_column(Date, nullable=True)
 
     diets: Mapped[List["Diet"]] = relationship(
         back_populates="user", cascade="all, delete-orphan"

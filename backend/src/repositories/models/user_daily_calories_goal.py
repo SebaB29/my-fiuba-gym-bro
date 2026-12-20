@@ -18,5 +18,7 @@ class UserDailyCaloriesGoal(Base):
 
     amount_of_calories: Mapped[float] = mapped_column()
     date: Mapped[datetime] = mapped_column()
+    # NULL for goals entered manually; otherwise 'Pérdida de peso' | 'Mantenimiento' | 'Ganancia de peso'.
+    objective: Mapped[Str | None] = mapped_column(nullable=True)
 
     user: Mapped["User"] = relationship()

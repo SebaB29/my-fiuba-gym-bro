@@ -3,7 +3,7 @@ from datetime import datetime
 from sqlalchemy import ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from .base_model import Base, BigInt, IntPK
+from .base_model import Base, BigInt, IntPK, Str
 from .user import User
 
 
@@ -16,8 +16,10 @@ class UserHealthData(Base):
         ForeignKey("users.id", ondelete="CASCADE"), nullable=False
     )
 
-    weight: Mapped[int] = mapped_column()
-    height: Mapped[int] = mapped_column()
+    weight: Mapped[float] = mapped_column()  # kg
+    height: Mapped[float] = mapped_column()  # cm
+    # Activity level at the time of this measurement (activity changes over time).
+    activity_level: Mapped[Str | None] = mapped_column(nullable=True)
     date: Mapped[datetime] = mapped_column()  # this should be a date
 
     user: Mapped["User"] = relationship()

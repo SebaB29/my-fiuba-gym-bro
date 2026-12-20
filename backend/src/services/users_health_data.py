@@ -32,6 +32,7 @@ class UserHealthDataService:
                 weight=user_health_data.weight,
                 height=user_health_data.height,
                 date=user_health_data.date,
+                activity_level=user_health_data.activity_level,
             )
             for user_health_data in historical_user_health_data
         ]
@@ -51,6 +52,7 @@ class UserHealthDataService:
                 weight=last_user_health_data.weight,
                 height=last_user_health_data.height,
                 date=last_user_health_data.date,
+                activity_level=last_user_health_data.activity_level,
             )
 
     def get_user_weight_history(self, user_id: float) -> List[UserWeightHistoryDTO]:
