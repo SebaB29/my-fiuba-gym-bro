@@ -7,6 +7,10 @@ COPY ./backend/requirements.txt /requirements.txt
 RUN pip3 install --no-cache-dir --upgrade -r /requirements.txt
 
 COPY ./backend/src /src
+# Alembic migrations are run at startup (see src/config/migrations.py), so the
+# migration environment must sit next to the source tree in the image.
+COPY ./backend/alembic.ini /alembic.ini
+COPY ./backend/alembic /alembic
 
 EXPOSE 8080
 

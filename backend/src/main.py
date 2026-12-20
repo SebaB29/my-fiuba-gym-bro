@@ -4,11 +4,9 @@ from fastapi import FastAPI
 from fastapi.concurrency import asynccontextmanager
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
-from sqlalchemy import create_engine
 
 from .config.api_metadata import FASTAPI_METADATA
-from .config.env import DB_URL
-from .repositories.models.base_model import Base
+from .config.migrations import run_migrations
 from .routers.diets import router as diets_router
 from .routers.routines import router as routines_router
 from .routers.user_auth import router as user_auth_router
@@ -19,18 +17,14 @@ from .routers.user_objective import router as user_objective
 from .routers.user_daily_calories_goal import router as user_daily_calories_goal
 from .routers.user_sincronization import router as user_app_sync
 
-engine = create_engine(DB_URL, echo=True)
-
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):  # type: ignore
-    # Create tables on startup
-    Base.metadata.create_all(bind=engine)
+    # Schema changes are applied through Alembic migrations (see backend/alembic).
+    # Data is never dropped on shutdown.
+    run_migrations()
 
-    yield  # Startup completed
-
-    # remove tables on shutdown
-    Base.metadata.drop_all(bind=engine)
+    yield
 
 
 app = FastAPI(**FASTAPI_METADATA, lifespan=lifespan)  # type: ignore
