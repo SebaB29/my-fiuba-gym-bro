@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { ModalSuccess } from "../ModalSuccess";
 import { useAuth } from '../../auth/AuthProvider';
 import { todayLocalISO } from '../../utils/date';
-import { OBJECTIVES, SEX_OPTIONS } from '../../utils/nutrition';
+import { ACTIVITY_LEVELS, OBJECTIVES, SEX_OPTIONS } from '../../utils/nutrition';
 
 interface Props {
     set_open_form: (value: boolean) => void;
@@ -12,12 +12,12 @@ interface Props {
 type LastHealthData = {
     weight: number;
     height: number;
-    activity_level: string | null;
 } | null;
 
 type Profile = {
     sex: string | null;
     birth_date: string | null;
+    activity_level: string | null;
 } | null;
 
 // Error details from FastAPI: a string for HTTPException, a list for validation errors.
@@ -43,6 +43,7 @@ export const UserDailyCaloriesGoalRecommendationForm = ({ set_open_form, on_new_
     const [objective, set_objective] = useState('');
     const [sex, set_sex] = useState('');
     const [birth_date, set_birth_date] = useState('');
+    const [activity_level, set_activity_level] = useState('');
     const [error, set_error] = useState<string | null>(null);
     const [submitting, set_submitting] = useState(false);
 
@@ -58,13 +59,14 @@ export const UserDailyCaloriesGoalRecommendationForm = ({ set_open_form, on_new_
                 setProfile(userProfile);
                 set_sex(userProfile?.sex ?? '');
                 set_birth_date(userProfile?.birth_date ?? '');
+                set_activity_level(userProfile?.activity_level ?? '');
             })
             .catch(() => set_error('No se pudieron cargar tus datos. Revisá la conexión.'))
             .finally(() => setLoading(false));
     }, []);
 
-    const profile_complete = Boolean(profile?.sex && profile?.birth_date);
-    const can_submit = Boolean(lastUserHealthData) && Boolean(lastUserHealthData?.activity_level);
+    const profile_complete = Boolean(profile?.sex && profile?.birth_date && profile?.activity_level);
+    const can_submit = Boolean(lastUserHealthData) && (profile_complete || Boolean(sex && birth_date && activity_level));
 
     function close_form() {
         set_open_form(false);
@@ -79,7 +81,7 @@ export const UserDailyCaloriesGoalRecommendationForm = ({ set_open_form, on_new_
         const response = await fetch(`http://localhost:8000/api/user-profile/${user_id}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ sex, birth_date }),
+            body: JSON.stringify({ sex, birth_date, activity_level }),
         });
         if (!response.ok) {
             set_error(await errorMessage(response));
@@ -127,16 +129,11 @@ export const UserDailyCaloriesGoalRecommendationForm = ({ set_open_form, on_new_
                                 Primero cargá tu peso y altura para poder calcular tu objetivo.
                             </p>
                         )}
-                        {!loading && lastUserHealthData && !lastUserHealthData.activity_level && (
-                            <p className="text-amber-700 bg-amber-50 rounded p-3 mb-4 text-sm">
-                                Tu última medición no tiene nivel de actividad. Cargá una nueva medición indicando tu actividad.
-                            </p>
-                        )}
 
                         {!loading && !profile_complete && (
                             <>
                                 <p className="text-gray-600 text-sm mb-4">
-                                    Necesitamos estos datos una sola vez para calcular tu gasto energético.
+                                    Completá estos datos una sola vez para calcular tu gasto energético.
                                 </p>
                                 <div className="mb-4">
                                     <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="sex">Sexo</label>
@@ -150,6 +147,21 @@ export const UserDailyCaloriesGoalRecommendationForm = ({ set_open_form, on_new_
                                         <option value="" disabled>Selecciona una opción</option>
                                         {SEX_OPTIONS.map((option) => (
                                             <option key={option} value={option}>{option}</option>
+                                        ))}
+                                    </select>
+                                </div>
+                                <div className="mb-4">
+                                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="activity">Nivel de actividad física habitual</label>
+                                    <select
+                                        id="activity"
+                                        value={activity_level}
+                                        onChange={(e) => set_activity_level(e.target.value)}
+                                        className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                                        required
+                                    >
+                                        <option value="" disabled>Selecciona una opción</option>
+                                        {ACTIVITY_LEVELS.map((level) => (
+                                            <option key={level.value} value={level.value}>{level.label}</option>
                                         ))}
                                     </select>
                                 </div>

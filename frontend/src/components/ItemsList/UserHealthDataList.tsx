@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { UserHealthDataCreateForm } from '../Forms/UserHealthDataCreateForm';
 import { WeightChart } from '../Charts/WeightChart';
+import { UserProfileCard } from './UserProfileCard';
 import { useAuth } from '../../auth/AuthProvider';
 import Loading from '../Loading';
 
@@ -93,10 +94,14 @@ export const UserHealthDataList = ({ updateUserHealthData, onUpdateUserHealthDat
                 </button>
             </div>
             <div className="border-t border-gray-300 my-4"></div>
+            <UserProfileCard />
             {lastUserHealthData && (
                 <div>
                     <div className="flex justify-between items-center">
                         <h2 className="text-xl font-semibold ml-2 pl-2">Mis datos de salud</h2>
+                        <span className="text-sm text-gray-500 mr-2">
+                            Última medición: {lastUserHealthData.date.slice(0, 10).split('-').reverse().join('/')}
+                        </span>
                     </div>
                     <div className="flex flex-col gap-4 p-4">
                         <div className="bg-gray-100 text-gray-700 shadow-md rounded-lg p-4 flex flex-col hover:shadow-lg transition-shadow duration-300 transform">
