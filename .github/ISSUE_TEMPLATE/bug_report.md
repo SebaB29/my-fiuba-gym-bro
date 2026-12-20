@@ -31,7 +31,7 @@ Add screenshots or GIFs to help explain your problem.
 
 - **Browser:** (e.g. Chrome, Safari)
 - **OS:** (e.g. Windows, macOS, Linux)
-- **Running Method:** (DevContainer / Docker Compose / Manual)
+- **Running Method:** (Docker Compose / Manual)
 - **Other relevant data:**
 
 ## 🔍 Additional Context

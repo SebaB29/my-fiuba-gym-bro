@@ -20,7 +20,7 @@ Thank you for your interest in contributing! This project was developed as a uni
 
 ## Development Tips
 
-- Make sure to use the **DevContainer** for a consistent environment.
+- Make sure the project runs with **Docker Compose** (see the README) before opening a PR.
 - If you change the database schema, don't forget to generate a new **Alembic** migration.
 - Keep the code clean and follow the project's layered structure.
 
