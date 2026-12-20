@@ -1,61 +1,70 @@
 import { useState, useEffect } from "react";
 import { ModalSuccess } from "../ModalSuccess";
 import { useAuth } from '../../auth/AuthProvider';
-import { UserHealthDataEntry } from '../ItemsList/UserHealthDataList'
+import { todayLocalISO } from '../../utils/date';
+import { OBJECTIVES, SEX_OPTIONS } from '../../utils/nutrition';
 
 interface Props {
     set_open_form: (value: boolean) => void;
     on_new_user_daily_calories_goal: () => void;
 }
 
+type LastHealthData = {
+    weight: number;
+    height: number;
+    activity_level: string | null;
+} | null;
+
+type Profile = {
+    sex: string | null;
+    birth_date: string | null;
+} | null;
+
+// Error details from FastAPI: a string for HTTPException, a list for validation errors.
+const errorMessage = async (response: Response): Promise<string> => {
+    try {
+        const body = await response.json();
+        if (typeof body?.detail === 'string') return body.detail;
+        if (Array.isArray(body?.detail)) return body.detail.map((d: { msg: string }) => d.msg).join(' ');
+    } catch {
+        // fall through
+    }
+    return 'No se pudo completar la operación. Intentá nuevamente.';
+};
+
 export const UserDailyCaloriesGoalRecommendationForm = ({ set_open_form, on_new_user_daily_calories_goal }: Props) => {
     const auth = useAuth();
     const user_id = auth.getUserId();
 
-    type CalorieObjective = 'Pérdida de peso' | 'Mantenimiento' | 'Ganancia de peso';
-    type CalorieRecommendations = {
-        [key in CalorieObjective]: number;
-    };
-
-    const calorieRecommendations: CalorieRecommendations = {
-        'Pérdida de peso': 1500,
-        'Mantenimiento': 2000,
-        'Ganancia de peso': 2500
-    };
-
-    const [lastUserHealthData, setLastUserHealthData] = useState<UserHealthDataEntry | null>(null);
-
-    const fetchData = () => {
-        fetch(`http://localhost:8000/api/user-health-data/${user_id}/last`, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-        })
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error('Network response was not ok');
-                }
-                return response.json()
-            })
-            .then(data => {
-                setLastUserHealthData(data);
-            })
-            .catch(error => {
-                console.error('Error fetching data:', error)
-                setLastUserHealthData(null);
-            });
-    };
-
-
-	useEffect(() => {
-        fetchData();
-    }, []);
+    const [lastUserHealthData, setLastUserHealthData] = useState<LastHealthData>(null);
+    const [profile, setProfile] = useState<Profile>(null);
+    const [loading, setLoading] = useState(true);
 
     const [objective, set_objective] = useState('');
-    const [amount_of_calories, set_amount_of_calories] = useState('');
+    const [sex, set_sex] = useState('');
+    const [birth_date, set_birth_date] = useState('');
+    const [error, set_error] = useState<string | null>(null);
+    const [submitting, set_submitting] = useState(false);
 
     const [show_success_modal, set_show_success_modal] = useState(false);
+
+    useEffect(() => {
+        Promise.all([
+            fetch(`http://localhost:8000/api/user-health-data/${user_id}/last`).then(r => (r.ok ? r.json() : null)),
+            fetch(`http://localhost:8000/api/user-profile/${user_id}`).then(r => (r.ok ? r.json() : null)),
+        ])
+            .then(([health, userProfile]) => {
+                setLastUserHealthData(health);
+                setProfile(userProfile);
+                set_sex(userProfile?.sex ?? '');
+                set_birth_date(userProfile?.birth_date ?? '');
+            })
+            .catch(() => set_error('No se pudieron cargar tus datos. Revisá la conexión.'))
+            .finally(() => setLoading(false));
+    }, []);
+
+    const profile_complete = Boolean(profile?.sex && profile?.birth_date);
+    const can_submit = Boolean(lastUserHealthData) && Boolean(lastUserHealthData?.activity_level);
 
     function close_form() {
         set_open_form(false);
@@ -65,31 +74,44 @@ export const UserDailyCaloriesGoalRecommendationForm = ({ set_open_form, on_new_
         close_form();
     }
 
-    async function create_user_daily_calories_goal() {
-        try {
-            const response = await fetch(`http://localhost:8000/api/user-daily-calories-goal/${user_id}`, {
-                method: 'POST',
-                headers: {  
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    "amount_of_calories": parseInt(amount_of_calories),
-                    "date": new Date().toISOString().slice(0, 10)
-                }),
-            });
-            if (response.ok) {
-                console.log("Creado con exito");
-                set_show_success_modal(true);
-                on_new_user_daily_calories_goal();
-            }
-        } catch (error) {
-            console.error("Error al realizar la solicitud:", error);
+    async function save_profile_if_needed(): Promise<boolean> {
+        if (profile_complete) return true;
+        const response = await fetch(`http://localhost:8000/api/user-profile/${user_id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sex, birth_date }),
+        });
+        if (!response.ok) {
+            set_error(await errorMessage(response));
+            return false;
         }
+        return true;
     }
 
-    function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        create_user_daily_calories_goal();
+        set_error(null);
+        set_submitting(true);
+        try {
+            if (!(await save_profile_if_needed())) return;
+
+            const response = await fetch(`http://localhost:8000/api/user-daily-calories-goal/${user_id}/recommendation`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ objective, date: todayLocalISO() }),
+            });
+            if (!response.ok) {
+                set_error(await errorMessage(response));
+                return;
+            }
+            set_show_success_modal(true);
+            on_new_user_daily_calories_goal();
+        } catch (err) {
+            console.error("Error al realizar la solicitud:", err);
+            set_error('No se pudo conectar con el servidor.');
+        } finally {
+            set_submitting(false);
+        }
     }
 
     return (
@@ -98,55 +120,84 @@ export const UserDailyCaloriesGoalRecommendationForm = ({ set_open_form, on_new_
                 <div className="fixed inset-0 z-50 bg-gray-500 bg-opacity-75 transition-opacity"></div>
                 <div className="fixed inset-0 z-50 w-screen overflow-y-auto flex justify-center items-center">
                     <form onSubmit={handleSubmit} className="bg-white shadow-md rounded-lg xl:w-2/4 p-10">
+                        {loading && <p className="text-gray-500 mb-4">Cargando tus datos…</p>}
+
+                        {!loading && !lastUserHealthData && (
+                            <p className="text-amber-700 bg-amber-50 rounded p-3 mb-4 text-sm">
+                                Primero cargá tu peso y altura para poder calcular tu objetivo.
+                            </p>
+                        )}
+                        {!loading && lastUserHealthData && !lastUserHealthData.activity_level && (
+                            <p className="text-amber-700 bg-amber-50 rounded p-3 mb-4 text-sm">
+                                Tu última medición no tiene nivel de actividad. Cargá una nueva medición indicando tu actividad.
+                            </p>
+                        )}
+
+                        {!loading && !profile_complete && (
+                            <>
+                                <p className="text-gray-600 text-sm mb-4">
+                                    Necesitamos estos datos una sola vez para calcular tu gasto energético.
+                                </p>
+                                <div className="mb-4">
+                                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="sex">Sexo</label>
+                                    <select
+                                        id="sex"
+                                        value={sex}
+                                        onChange={(e) => set_sex(e.target.value)}
+                                        className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                                        required
+                                    >
+                                        <option value="" disabled>Selecciona una opción</option>
+                                        {SEX_OPTIONS.map((option) => (
+                                            <option key={option} value={option}>{option}</option>
+                                        ))}
+                                    </select>
+                                </div>
+                                <div className="mb-4">
+                                    <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="birth_date">Fecha de nacimiento</label>
+                                    <input
+                                        type="date"
+                                        id="birth_date"
+                                        value={birth_date}
+                                        onChange={(e) => set_birth_date(e.target.value)}
+                                        className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                                        max={todayLocalISO()}
+                                        required
+                                    />
+                                </div>
+                            </>
+                        )}
+
                         <div className="mb-4">
                             <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="objective">
                                 Objetivo a elegir
                             </label>
                             <select
                                 value={objective}
-                                onChange={(e) => {
-                                    const selectedObjective = e.target.value as CalorieObjective;
-                                    set_objective(selectedObjective);
-                                    // Set recommended calories when objective changes
-                                    const calorieValue = calorieRecommendations[selectedObjective];
-                                    if (selectedObjective && lastUserHealthData) {
-                                        set_amount_of_calories((lastUserHealthData.height/170 * lastUserHealthData.weight/60 * calorieValue | 0).toString());
-                                    } else {
-                                        set_amount_of_calories(calorieValue.toString());
-                                    }
-                                }}
+                                onChange={(e) => set_objective(e.target.value)}
                                 className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
                                 id="objective"
-                                required>
+                                required
+                            >
                                 <option value="" disabled>Selecciona un objetivo</option>
-                                {Object.entries(calorieRecommendations).map(([key]) => (
-                                    <option key={key} value={key}>
-                                        {key}
-                                    </option>
+                                {OBJECTIVES.map((option) => (
+                                    <option key={option} value={option}>{option}</option>
                                 ))}
                             </select>
                         </div>
-                        <div className="mb-4">
-                            <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="amount_of_calories">
-                                Calorías
-                            </label>
-                            <input
-                                type="number"
-                                id="amount_of_calories"
-                                value={amount_of_calories}
-                                onChange={(e) => set_amount_of_calories(e.target.value)}
-                                className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                                placeholder="ej. 2000"
-                                min={0}
-                                required
-                            />
-                        </div>
+
+                        {error && <p className="text-red-700 bg-red-50 rounded p-3 mb-4 text-sm">{error}</p>}
+
                         <div className="flex items-center justify-end">
                             <button onClick={close_form} className="bg-slate-200 hover:bg-slate-300 text-slate-700 text-center font-semibold mr-4 py-2 px-4 rounded focus:outline-none focus:shadow-outline" type="button">
                                 Cerrar
                             </button>
-                            <button type="submit" className="bg-slate-700 hover:bg-slate-800 text-white text-center font-semibold py-2 px-4 rounded focus:outline-none focus:shadow-outline">
-                                Crear
+                            <button
+                                type="submit"
+                                disabled={!can_submit || submitting || loading}
+                                className="bg-slate-700 hover:bg-slate-800 disabled:bg-slate-400 disabled:cursor-not-allowed text-white text-center font-semibold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+                            >
+                                {submitting ? 'Calculando…' : 'Calcular y guardar'}
                             </button>
                         </div>
                     </form>
@@ -154,7 +205,7 @@ export const UserDailyCaloriesGoalRecommendationForm = ({ set_open_form, on_new_
             </div>
 
             {show_success_modal &&
-                <ModalSuccess title="¡Creado con éxito!" description="El objetivo diario ha sido cargado con éxito." route="/user-daily-calories-goal" button="Ir a mis calorías diarias" onClose={handle_close_all} />
+                <ModalSuccess title="¡Objetivo calculado!" description="Tu objetivo diario de calorías se calculó con tus datos y se guardó." route="/user-daily-calories-goal" button="Ir a mis calorías diarias" onClose={handle_close_all} />
             }
         </>
     )

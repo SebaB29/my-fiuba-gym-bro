@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ModalSuccess } from "../ModalSuccess";
 import { useAuth } from '../../auth/AuthProvider';
+import { todayLocalISO } from '../../utils/date';
 
 
 interface Props {
@@ -33,7 +34,7 @@ export const UserDailyCaloriesGoalCreateForm = ({ set_open_form, on_new_user_dai
 				},
 				body: JSON.stringify({
 					"amount_of_calories": parseInt(amount_of_calories),
-					"date": new Date().toISOString().slice(0, 10)
+					"date": todayLocalISO()
 				}),
 			});
 			if (response.ok) {

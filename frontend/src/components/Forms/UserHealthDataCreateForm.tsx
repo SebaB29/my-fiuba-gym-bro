@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { ModalSuccess } from "../ModalSuccess";
 import { useAuth } from '../../auth/AuthProvider';
 import { UserHealthDataEntry } from '../ItemsList/UserHealthDataList'
+import { todayLocalISO } from '../../utils/date';
+import { ACTIVITY_LEVELS } from '../../utils/nutrition';
 
 interface Props {
 	setOpenForm: (value: boolean) => void;
@@ -43,7 +45,8 @@ export const UserHealthDataCreateForm = ({ setOpenForm, onNewUserHealthData }: P
 
 	const [weight, setWeight] = useState('');
 	const [height, setHeight] = useState('');
-	const [date, setDatetime] = useState(new Date().toISOString().slice(0, 10));
+	const [date, setDatetime] = useState(todayLocalISO());
+	const [activityLevel, setActivityLevel] = useState('');
 
 	// Set height from last health data if it exists
 	useEffect(() => {
@@ -73,6 +76,7 @@ export const UserHealthDataCreateForm = ({ setOpenForm, onNewUserHealthData }: P
 					"weight": weight,
 					"height": height,
 					"date": date,
+					"activity_level": activityLevel || null,
 				}),
 			});
 			if (response.ok) {
@@ -128,6 +132,22 @@ export const UserHealthDataCreateForm = ({ setOpenForm, onNewUserHealthData }: P
 									/>
 								</div>
 							)}
+						<div className="mb-4">
+							<label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="activity_level">
+								Nivel de actividad
+							</label>
+							<select
+								id="activity_level"
+								value={activityLevel}
+								onChange={(e) => setActivityLevel(e.target.value)}
+								className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+							>
+								<option value="">Sin especificar</option>
+								{ACTIVITY_LEVELS.map((level) => (
+									<option key={level.value} value={level.value}>{level.label}</option>
+								))}
+							</select>
+						</div>
 						<div className="mb-4">
 							<label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="date">
 								Fecha
