@@ -73,7 +73,14 @@ alembic upgrade head
 fastapi run src/main.py --port 8000
 ```
 * API Docs: http://localhost:8000/docs
-* Tests: Run `pytest` inside the backend folder.
+* Tests: Run `pytest` inside the backend folder. Integration tests for the calorie goal flow run only when `TEST_DB_URL` points to an empty, disposable PostgreSQL database.
+
+### 🗄️ Changing the database schema
+Schema changes go through Alembic. Do not edit tables by hand, and do not rely on `create_all`.
+1. Change the model in `backend/src/repositories/models/`.
+2. From `backend/`, generate a revision: `alembic revision --autogenerate -m "short description"`.
+3. Review the generated file in `backend/alembic/versions/`, then apply it with `alembic upgrade head`. The app also applies pending migrations at startup.
+4. Run `alembic check` to confirm the models and migrations agree.
 
 ## 💻 Manual Frontend Setup
 ```bash
